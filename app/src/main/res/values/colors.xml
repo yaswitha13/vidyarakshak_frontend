@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <!-- Primary Colors -->
+    <color name="primary_blue">#2563EB</color>
+    <color name="primary_navy">#0F172A</color>
+    <color name="text_gray">#64748B</color>
+    <color name="bg_light">#F8FCFB</color>
+    
+    <!-- Dashboard Stats Colors -->
+    <color name="stat_blue_bg">#EFF6FF</color>
+    <color name="stat_blue_border">#DBEAFE</color>
+    <color name="stat_blue_icon">#3B82F6</color>
+    
+    <color name="stat_red_bg">#FEF2F2</color>
+    <color name="stat_red_border">#FEE2E2</color>
+    <color name="stat_red_icon">#EF4444</color>
+    
+    <color name="stat_green_bg">#F0FDF4</color>
+    <color name="stat_green_border">#DCFCE7</color>
+    <color name="stat_green_icon">#22C55E</color>
+    
+    <color name="stat_purple_bg">#FAF5FF</color>
+    <color name="stat_purple_border">#F3E8FF</color>
+    <color name="stat_purple_icon">#A855F7</color>
+    
+    <color name="stat_orange_bg">#FFF7ED</color>
+    <color name="stat_orange_border">#FFEDD5</color>
+    <color name="stat_orange_icon">#F97316</color>
+    
+    <!-- Action Icons -->
+    <color name="action_blue">#3B82F6</color>
+    <color name="action_emerald">#10B981</color>
+    <color name="action_purple">#8B5CF6</color>
+    <color name="action_orange">#F97316</color>
+    
+    <!-- Risk Prediction -->
+    <color name="risk_low_bg">#D1FAE5</color>
+    <color name="risk_medium_bg">#FEF3C7</color>
+    <color name="risk_high_bg">#FEE2E2</color>
+    <color name="risk_low_text">#065F46</color>
+    <color name="risk_medium_text">#92400E</color>
+    <color name="risk_high_text">#991B1B</color>
+</resources>

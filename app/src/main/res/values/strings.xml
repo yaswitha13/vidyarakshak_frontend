@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">VidhyaRakshak</string>
+
+    <!-- Intro Onboarding Strings -->
+    <string name="intro_title_1">Early Student Monitoring</string>
+    <string name="intro_desc_1">Track student attendance, academic performance, and engagement to identify students who may need support early.</string>
+    
+    <string name="intro_title_2">Attendance &amp; Performance Tracking</string>
+    <string name="intro_desc_2">Teachers can easily record attendance and academic progress to maintain accurate student records.</string>
+    
+    <string name="intro_title_3">Timely Alerts &amp; Parent Support</string>
+    <string name="intro_desc_3">Send alerts to parents and administrators when students need attention so that timely guidance and support can be provided.</string>
+</resources>

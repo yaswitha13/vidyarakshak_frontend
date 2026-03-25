@@ -1,0 +1,50 @@
+922: @app.route('/api/alerts/teacher/<teacher_name>', methods=['GET'])
+923: def get_teacher_alerts(teacher_name):
+924:     class_name = request.args.get('class_name')
+925:     
+926:     query = db.session.query(Alert, Student).outerjoin(
+927:         Student, Alert.student_id == Student.id
+928:     )
+929:     
+930:     query = query.filter(Alert.teacher_name == teacher_name)
+931:     if class_name:
+932:         query = query.filter(db.or_(Alert.class_name == class_name, Student.class_name == class_name))
+933:     
+934:     alerts = query.order_by(Alert.date_created.desc()).all()
+935:     
+936:     output = []
+937:     for a, s in alerts:
+938:         resolved_s_name = s.name if s else a.student_name
+939:         resolved_roll = s.roll_no if s else a.roll_number
+940:         resolved_att = s.attendance if s else a.attendance
+941:         resolved_class = s.class_name if s else a.class_name
+942:         
+943:         output.append({
+944:             "alert_id": a.alert_id,
+945:             "student_name": resolved_s_name,
+946:             "roll_number": resolved_roll,
+947:             "attendance": resolved_att,
+948:             "class_name": resolved_class,
+949:             "alert_type": a.alert_type,
+950:             "message": a.alert_message,
+951:             "priority": a.priority,
+952:             "date": a.date_created.strftime("%Y-%m-%d %H:%M:%S"),
+953:             "status": a.status
+954:         })
+955:     return jsonify(output), 200
+956: 
+957: @app.route('/api/alerts/all', methods=['GET'])
+958: def get_all_alerts():
+959:     school_code = request.args.get('school_code')
+960:     class_name = request.args.get('class_name')
+961: 
+962:     query = db.session.query(Alert, Student, Teacher).outerjoin(
+963:         Student, Alert.student_id == Student.id
+964:     ).outerjoin(
+965:         Teacher, Alert.teacher_id == Teacher.id
+966:     )
+967: 
+968:     if class_name:
+969:         query = query.filter(db.or_(Alert.class_name == class_name, Student.class_name == class_name))
+970:     
+971:     if school_code:
