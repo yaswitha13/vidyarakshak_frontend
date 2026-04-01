@@ -91,9 +91,14 @@ class ParentAlertsActivity : AppCompatActivity() {
     }
 
     private fun fetchMyChildsAlerts() {
+        val studentId = ParentSession.studentId
+        if (studentId.isEmpty()) {
+            Toast.makeText(this, "Session error: Student ID not found", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
         pbLoading.visibility = View.VISIBLE
-        // Adjust IP/URL for your setup
-        val url = "${ApiConfig.BASE_URL}/api/alerts/student/$schoolCode/$rollNumber"
+        val url = "${ApiConfig.BASE_URL}/api/alerts/student/id/$studentId"
 
         val request = JsonArrayRequest(
             Request.Method.GET, url, null,
@@ -204,17 +209,6 @@ class ParentAlertsActivity : AppCompatActivity() {
             holder.tvType.text = alert.alertType
             holder.tvTeacher.text = "Sent by: ${alert.sentBy}"
             holder.tvMessage.text = alert.message
-            holder.tvStatus.text = if (alert.status == "Seen") "Seen" else "New"
-
-            // Style status
-            if (alert.status == "Seen") {
-                holder.tvStatus.background = holder.itemView.context.resources.getDrawable(R.drawable.bg_stat_green_light, null)
-                holder.tvStatus.setTextColor(holder.itemView.context.resources.getColor(android.R.color.holo_green_dark, null))
-            } else {
-                holder.tvStatus.background = holder.itemView.context.resources.getDrawable(R.drawable.bg_stat_red_light, null)
-                holder.tvStatus.setTextColor(holder.itemView.context.resources.getColor(android.R.color.holo_red_dark, null))
-            }
-            
             val isHighRisk = alert.priority.equals("High", true) || 
                              alert.alertType.contains("Attendance", true) || 
                              alert.alertType.contains("Critical", true)

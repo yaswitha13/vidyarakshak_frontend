@@ -98,7 +98,8 @@ class AdminTeachersActivity : ComponentActivity() {
         llApprovedContainer.removeAllViews()
         llRejectedContainer.removeAllViews()
 
-        val url = "${ApiConfig.BASE_URL}/get-teachers"
+        val schoolCode = AdminProfileRepository.schoolCode
+        val url = "${ApiConfig.BASE_URL}/get-teachers?school_code=$schoolCode"
         val requestQueue = Volley.newRequestQueue(this)
         
         val request = JsonArrayRequest(Request.Method.GET, url, null,
@@ -113,30 +114,8 @@ class AdminTeachersActivity : ComponentActivity() {
                     val approved = teachers.filter { it.getString("status") == "APPROVED" }
                     val rejected = teachers.filter { it.getString("status") == "REJECTED" }
 
-                    // Pending
-                    if (pending.isEmpty()) {
-                        llPendingWrapper.visibility = View.GONE
-                    } else {
-                        llPendingWrapper.visibility = View.VISIBLE
-                        tvPendingCount.text = pending.size.toString()
-                        pending.forEach { t ->
-                            val view = LayoutInflater.from(this).inflate(R.layout.item_teacher_pending, llPendingContainer, false)
-                            view.findViewById<TextView>(R.id.tv_teacher_name).text = t.getString("name")
-                            val cls = t.getString("class_assigned")
-                            val subj = t.getString("subject")
-                            view.findViewById<TextView>(R.id.tv_teacher_subject).text = if (cls.isNotBlank()) "Class $cls • $subj" else subj
-                            view.findViewById<TextView>(R.id.tv_teacher_email).text = "Email: ${t.getString("email")}"
-                            view.findViewById<TextView>(R.id.tv_teacher_phone).text = "Phone: ${t.getString("phone")}"
-
-                            view.findViewById<LinearLayout>(R.id.btn_approve).setOnClickListener {
-                                updateTeacherStatus(t.getInt("id"), "APPROVED")
-                            }
-                            view.findViewById<LinearLayout>(R.id.btn_reject).setOnClickListener {
-                                updateTeacherStatus(t.getInt("id"), "REJECTED")
-                            }
-                            llPendingContainer.addView(view)
-                        }
-                    }
+                    // Pending (Hidden explicitly as per user requirement)
+                    llPendingWrapper.visibility = View.GONE
 
                     // Approved
                     if (approved.isEmpty()) {
@@ -157,6 +136,11 @@ class AdminTeachersActivity : ComponentActivity() {
                             tvBadge.text = "Active"
                             tvBadge.setBackgroundResource(R.drawable.bg_badge_approved)
                             tvBadge.setTextColor(Color.parseColor("#16A34A"))
+
+                            val ivEdit = view.findViewById<ImageView>(R.id.iv_edit_teacher)
+                            ivEdit.visibility = View.VISIBLE
+                            ivEdit.setOnClickListener { showEditTeacherDialog(t) }
+
                             llApprovedContainer.addView(view)
                         }
                     }
@@ -215,6 +199,70 @@ class AdminTeachersActivity : ComponentActivity() {
     }
     // ── Add Teacher dialog ────────────────────────────────────────────────────
 
+    private fun showEditTeacherDialog(teacherObj: JSONObject) {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(R.layout.dialog_edit_teacher)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90).toInt(),
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+
+        val etName    = dialog.findViewById<EditText>(R.id.et_teacher_name)
+        val etSubject = dialog.findViewById<EditText>(R.id.et_teacher_subject)
+        val etClass   = dialog.findViewById<EditText>(R.id.et_teacher_class)
+        val etEmail   = dialog.findViewById<EditText>(R.id.et_teacher_email)
+        val etPhone   = dialog.findViewById<EditText>(R.id.et_teacher_phone)
+
+        val oldEmail = teacherObj.optString("email")
+        etName.setText(teacherObj.optString("name"))
+        etSubject.setText(teacherObj.optString("subject"))
+        etClass.setText(teacherObj.optString("class_assigned"))
+        etEmail.setText(oldEmail)
+        etPhone.setText(teacherObj.optString("phone"))
+
+        dialog.findViewById<ImageView>(R.id.iv_close_dialog).setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.findViewById<LinearLayout>(R.id.btn_update_teacher).setOnClickListener {
+            val name    = etName.text.toString().trim()
+            val subject = etSubject.text.toString().trim()
+            val cls     = etClass.text.toString().trim()
+            val email   = etEmail.text.toString().trim()
+            val phone   = etPhone.text.toString().trim()
+
+            if (name.isNotEmpty() && subject.isNotEmpty() && cls.isNotEmpty() && email.isNotEmpty() && phone.isNotEmpty()) {
+                val url = "${ApiConfig.BASE_URL}/update-teacher-profile"
+                val jsonBody = JSONObject().apply {
+                    put("old_email", oldEmail)
+                    put("name", name)
+                    put("subject", subject)
+                    put("class_assigned", cls)
+                    put("email", email)
+                    put("phone", phone)
+                }
+
+                val requestQueue = Volley.newRequestQueue(this)
+                val request = JsonObjectRequest(Request.Method.POST, url, jsonBody,
+                    { _ ->
+                        dialog.dismiss()
+                        Toast.makeText(this, "Teacher updated successfully", Toast.LENGTH_SHORT).show()
+                        updateUi()
+                    },
+                    { error ->
+                        Toast.makeText(this, "Update failed: ${error.message}", Toast.LENGTH_SHORT).show()
+                    }
+                )
+                requestQueue.add(request)
+            } else {
+                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+            }
+        }
+        dialog.show()
+    }
+
     private fun showAddTeacherDialog() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -232,6 +280,25 @@ class AdminTeachersActivity : ComponentActivity() {
         val etPhone   = dialog.findViewById<EditText>(R.id.et_teacher_phone)
         val etTeacherId = dialog.findViewById<EditText>(R.id.et_teacher_id)
         val etPassword = dialog.findViewById<EditText>(R.id.et_teacher_password)
+        val etSchoolCode = dialog.findViewById<EditText>(R.id.et_teacher_school_code)
+        
+        etSchoolCode.setText(AdminProfileRepository.schoolCode)
+
+        val ivTogglePassword = dialog.findViewById<ImageView>(R.id.iv_toggle_password)
+
+        var isPasswordVisible = false
+        ivTogglePassword.setOnClickListener {
+            isPasswordVisible = !isPasswordVisible
+            if (isPasswordVisible) {
+                etPassword.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                ivTogglePassword.setImageResource(R.drawable.ic_eye_open)
+            } else {
+                etPassword.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                ivTogglePassword.setImageResource(R.drawable.ic_eye_closed)
+            }
+            etPassword.setSelection(etPassword.text.length)
+        }
+
         dialog.findViewById<ImageView>(R.id.iv_close_dialog).setOnClickListener {
             dialog.dismiss()
         }
@@ -284,7 +351,11 @@ class AdminTeachersActivity : ComponentActivity() {
                     { error ->
                         val code = error.networkResponse?.statusCode ?: "Network Error"
                         val data = error.networkResponse?.data?.let { String(it) } ?: error.message
-                        Toast.makeText(this, "Failed ($code): $data", Toast.LENGTH_LONG).show()
+                        if (code == 400 && data != null && data.contains("already exist", ignoreCase = true)) {
+                            Toast.makeText(this, "Email already exist", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this, "Failed ($code): $data", Toast.LENGTH_LONG).show()
+                        }
                     }
                 )
                 requestQueue.add(request)

@@ -10,15 +10,15 @@ object TeacherSession {
 
     /** The class assigned to the current teacher, e.g. "8th", "9th", "10th". */
     /** The class assigned to the current teacher, e.g. "8th", "9th", "10th". */
-    var assignedClass: String = "8th"
+    var assignedClass: String = ""
 
     /** The name of the currently logged-in teacher. */
-    var teacherName: String = "Senthil Kumar" // Default name
-    var teacherEmail: String = "senthil.teacher@vidyarakshak.edu"
-    var teacherPhone: String = "+91 98765 43210"
-    var teacherSchool: String = "Government High School"
+    var teacherName: String = ""
+    var teacherEmail: String = ""
+    var teacherPhone: String = ""
+    var teacherSchool: String = ""
     var currentSchoolCode: String = ""
-    var teacherId: String = "T1001"
+    var teacherId: String = ""
     
     // NEW Fields
     var gender:  String = "Male"

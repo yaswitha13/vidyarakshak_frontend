@@ -30,11 +30,8 @@ class ParentProfileActivity : ComponentActivity() {
             LogoutHelper.showLogoutConfirmation(this)
         }
 
-        // Edit Profile
-        findViewById<ImageView>(R.id.iv_edit_profile).setOnClickListener {
-            val intent = Intent(this, ParentEditProfileActivity::class.java)
-            startActivity(intent)
-        }
+        // Edit Profile removed as requested
+
 
         // Change Password
         findViewById<LinearLayout>(R.id.btn_change_password).setOnClickListener {
@@ -87,10 +84,13 @@ class ParentProfileActivity : ComponentActivity() {
     }
 
     private fun loadParentData() {
-        val rollNo = ParentSession.currentRollNo
-        val schoolCode = ParentSession.currentSchoolCode
+        val studentId = ParentSession.studentId
+        if (studentId.isEmpty()) {
+            Toast.makeText(this, "Session error: Student ID not found", Toast.LENGTH_SHORT).show()
+            return
+        }
         
-        val url = "${ApiConfig.BASE_URL}/api/student/$schoolCode/$rollNo"
+        val url = "${ApiConfig.BASE_URL}/api/student/id/$studentId"
         val requestQueue = Volley.newRequestQueue(this)
 
         val jsonObjectRequest = JsonObjectRequest(
@@ -108,19 +108,19 @@ class ParentProfileActivity : ComponentActivity() {
                 // Child Info
                 findViewById<TextView>(R.id.tv_info_child_name).text = studentName
                 findViewById<TextView>(R.id.tv_info_child_class).text = className
-                findViewById<TextView>(R.id.tv_info_child_roll).text = rollNo
+                findViewById<TextView>(R.id.tv_info_child_roll).text = ParentSession.currentRollNo
                 
-                val attendancePercent = response.optDouble("attendance_percentage", 100.0).toInt()
+                val attendancePercent = response.optDouble("attendance_percentage", 100.0)
                 val tvAttendance = findViewById<TextView>(R.id.tv_info_child_attendance)
                 val llAttendanceBadge = findViewById<LinearLayout>(R.id.ll_attendance_badge)
-                tvAttendance.text = "$attendancePercent%"
+                tvAttendance.text = String.format("%.1f%%", attendancePercent)
                 
                 when {
-                    attendancePercent >= 75 -> {
+                    attendancePercent >= 75.0 -> {
                         llAttendanceBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#D1FAE5"))
                         tvAttendance.setTextColor(Color.parseColor("#065F46"))
                     }
-                    attendancePercent >= 60 -> {
+                    attendancePercent >= 60.0 -> {
                         llAttendanceBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
                         tvAttendance.setTextColor(Color.parseColor("#B45309"))
                     }

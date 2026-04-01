@@ -39,12 +39,8 @@ class TeacherAlertsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_teacher_alerts)
 
         // Initialize Views
-        findViewById<ImageView>(R.id.iv_back).setOnClickListener {
-            val intent = Intent(this, TeacherDashboardActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            startActivity(intent)
-            finish()
-        }
+        // Back button removed as requested
+
         spinnerStudents = findViewById(R.id.spinner_students)
         spinnerAlertType = findViewById(R.id.spinner_alert_type)
         spinnerPriority = findViewById(R.id.spinner_priority)
@@ -115,8 +111,9 @@ class TeacherAlertsActivity : AppCompatActivity() {
     private fun fetchAlertsHistory() {
         pbLoading.visibility = View.VISIBLE
         val className = TeacherSession.assignedClass
+        val schoolCode = TeacherSession.currentSchoolCode
         // Adjust IP/URL for your setup. Using teacherName in URL path
-        val url = "${ApiConfig.BASE_URL}/api/alerts/teacher/$teacherName?class_name=$className"
+        val url = "${ApiConfig.BASE_URL}/api/alerts/teacher/$teacherName?class_name=$className&school_code=$schoolCode"
 
         val request = JsonArrayRequest(
             Request.Method.GET, url, null,
@@ -183,6 +180,7 @@ class TeacherAlertsActivity : AppCompatActivity() {
             put("student_name", rawName)
             put("roll_number", rollNo)
             put("teacher_name", teacherName)
+            put("school_code", TeacherSession.currentSchoolCode)
             put("alert_type", spinnerAlertType.selectedItem.toString())
             put("alert_message", message)
             put("priority", spinnerPriority.selectedItem.toString())

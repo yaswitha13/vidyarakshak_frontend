@@ -53,8 +53,8 @@ class AdminLoginActivity : ComponentActivity() {
                 return@setOnClickListener
             }
 
-            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Please enter a valid email address containing '@'", Toast.LENGTH_SHORT).show()
+            if (!email.lowercase().endsWith("@gmail.com")) {
+                Toast.makeText(this, "Please enter a valid Gmail address (ending with @gmail.com)", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

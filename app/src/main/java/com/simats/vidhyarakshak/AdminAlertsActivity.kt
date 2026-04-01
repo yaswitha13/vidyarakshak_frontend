@@ -69,7 +69,8 @@ class AdminAlertsActivity : AppCompatActivity() {
 
     private fun fetchAllAlerts() {
         pbLoading.visibility = View.VISIBLE
-        val url = "${ApiConfig.BASE_URL}/api/alerts/all"
+        val schoolCode = AdminProfileRepository.schoolCode
+        val url = "${ApiConfig.BASE_URL}/api/alerts/all?school_code=$schoolCode"
 
         val request = JsonArrayRequest(
             Request.Method.GET, url, null,

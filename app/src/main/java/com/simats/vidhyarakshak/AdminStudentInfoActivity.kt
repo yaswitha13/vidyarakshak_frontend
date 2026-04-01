@@ -100,7 +100,7 @@ class AdminStudentInfoActivity : ComponentActivity() {
             findViewById<android.widget.TextView>(R.id.tv_guardian_relation).text = student.guardianRelation
             findViewById<android.widget.TextView>(R.id.tv_contact_number).text = student.mobileNumber
             
-            findViewById<android.widget.TextView>(R.id.tv_attendance_percent).text = "${student.attendance}%"
+            findViewById<android.widget.TextView>(R.id.tv_attendance_percent).text = String.format("%.1f%%", student.attendance)
             findViewById<android.widget.TextView>(R.id.tv_last_counseling).text = student.lastCounselingDate ?: "None"
             findViewById<android.widget.TextView>(R.id.tv_follow_up_status).text = student.followUpStatus ?: "Pending"
             

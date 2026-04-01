@@ -31,33 +31,72 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
             finish()
         }
 
-        findViewById<Button>(R.id.btn_add_student).setOnClickListener {
-            val name = findViewById<EditText>(R.id.et_full_name).text.toString().trim()
-            val classSpinner = findViewById<Spinner>(R.id.sp_class)
-            val selectedClass = classSpinner.selectedItem?.toString() ?: ""
-            val dob = findViewById<EditText>(R.id.et_dob).text.toString().trim()
-            val genderSpinner = findViewById<Spinner>(R.id.sp_gender)
-            val gender = genderSpinner.selectedItem?.toString() ?: ""
-            val income = findViewById<EditText>(R.id.et_income).text.toString().trim()
-            val education = findViewById<EditText>(R.id.et_education).text.toString().trim()
-            val distance = findViewById<EditText>(R.id.et_distance).text.toString().trim()
-            val guardianName = findViewById<EditText>(R.id.et_guardian_name).text.toString().trim()
-            val parentPhone = findViewById<EditText>(R.id.et_parent_phone).text.toString().trim()
-            
-            val envSpinner = findViewById<Spinner>(R.id.sp_environment)
-            val selectedEnv = envSpinner.selectedItem?.toString() ?: ""
-            val environment = if (selectedEnv == "Others") {
-                findViewById<EditText>(R.id.et_environment_other).text.toString().trim()
-            } else if (selectedEnv == "Select Environment") {
-                ""
-            } else {
-                selectedEnv
-            }
+        val etFullName = findViewById<EditText>(R.id.et_full_name)
+        val etGuardianName = findViewById<EditText>(R.id.et_guardian_name)
+        val etParentPhone = findViewById<EditText>(R.id.et_parent_phone)
+        val etParentEmail = findViewById<EditText>(R.id.et_parent_email)
+        val etDob = findViewById<EditText>(R.id.et_dob)
+        val etIncome = findViewById<EditText>(R.id.et_income)
+        val etDistance = findViewById<EditText>(R.id.et_distance)
+        val etAddress = findViewById<EditText>(R.id.et_address)
+        val spClass = findViewById<Spinner>(R.id.sp_class)
+        val spGender = findViewById<Spinner>(R.id.sp_gender)
 
-            // Validation
-            if (name.isEmpty() || selectedClass.isEmpty() || guardianName.isEmpty() || parentPhone.isEmpty()) {
+        // --- REAL-TIME VALIDATION ---
+        ValidationUtils.attachRealTimeValidation(etFullName, "name") {}
+        ValidationUtils.attachRealTimeValidation(etGuardianName, "name") {}
+        ValidationUtils.attachRealTimeValidation(etParentPhone, "phone") {}
+        ValidationUtils.attachRealTimeValidation(etParentEmail, "email") {}
+        ValidationUtils.attachRealTimeValidation(etDob, "required") {}
+        ValidationUtils.attachRealTimeValidation(etIncome, "required") {}
+        ValidationUtils.attachRealTimeValidation(etDistance, "required") {}
+        ValidationUtils.attachRealTimeValidation(etAddress, "required") {}
+
+        findViewById<Button>(R.id.btn_add_student).setOnClickListener {
+            val name = etFullName.text.toString().trim()
+            val selectedClass = spClass.selectedItem?.toString() ?: ""
+            val dob = etDob.text.toString().trim()
+            val gender = spGender.selectedItem?.toString() ?: ""
+            val income = etIncome.text.toString().trim()
+            val distance = etDistance.text.toString().trim()
+            val guardianName = etGuardianName.text.toString().trim()
+            val parentPhone = etParentPhone.text.toString().trim()
+            val parentEmail = etParentEmail.text.toString().trim()
+            val address = etAddress.text.toString().trim()
+            
+            // --- VALIDATION ---
+            if (name.isEmpty() || selectedClass.isEmpty() || selectedClass.contains("Select") ||
+                dob.isEmpty() || gender.isEmpty() || gender.contains("Select") ||
+                guardianName.isEmpty() || parentPhone.isEmpty() || 
+                address.isEmpty() || income.isEmpty() || distance.isEmpty()) {
                 Toast.makeText(this, "Please fill all required fields", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
+            }
+
+            if (!ValidationUtils.isValidName(name)) {
+                Toast.makeText(this, "Please enter a valid name", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            if (!ValidationUtils.isValidName(guardianName)) {
+                Toast.makeText(this, "Please enter a valid guardian name", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            // Phone Validation
+            val phoneTrim = parentPhone.trim()
+                if (!ValidationUtils.isValidPhoneNumber(phoneTrim)) {
+                    Toast.makeText(this, "Please enter a valid 10-digit phone number starting with 6-9", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+
+            // Email Validation
+            val emailTrim = parentEmail.trim().lowercase()
+            if (emailTrim != "" && emailTrim != "nil" && emailTrim != "no") {
+                if (!ValidationUtils.isValidEmail(emailTrim)) {
+                    Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
             }
 
             val finalClass = if (TeacherSession.assignedClass.isNotBlank()) {
@@ -78,11 +117,11 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
             jsonBody.put("gender", if (gender.contains("Select")) "Not Specified" else gender)
             jsonBody.put("dob", if (dob.isEmpty()) "Not Specified" else dob)
             jsonBody.put("family_income", income)
-            jsonBody.put("parents_edu", education)
             jsonBody.put("distance", distance)
             jsonBody.put("parent_name", guardianName)
             jsonBody.put("mobile_number", parentPhone)
-            jsonBody.put("home_env", environment)
+            jsonBody.put("parent_email", parentEmail)
+            jsonBody.put("address", address)
 
             val requestQueue = Volley.newRequestQueue(this)
             val jsonObjectRequest = JsonObjectRequest(
@@ -92,8 +131,9 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
                     StudentRepository.addStudent(
                         name = name, className = finalClass, rollNo = finalRollNo,
                         gender = gender, dob = dob, familyIncome = income,
-                        parentsEdu = education, distance = distance,
-                        parentName = guardianName, mobileNumber = parentPhone
+                        distance = distance,
+                        parentName = guardianName, mobileNumber = parentPhone,
+                        parentEmail = parentEmail, address = address
                     )
                     Toast.makeText(this, "Student details stored successfully", Toast.LENGTH_LONG).show()
                     val intent = Intent(this, TeacherAllStudentsActivity::class.java)
@@ -170,7 +210,7 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
                         rollNo = s.getString("roll_no"),
                         gender = s.optString("gender", "Not Specified"),
                         dob = s.optString("dob", "Not Specified"),
-                        attendance = s.optDouble("attendance_percentage", 100.0).toInt(),
+                        attendance = s.optDouble("attendance_percentage", 100.0),
                         riskLevel = when(s.optString("risk_level", "LOW")) {
                             "HIGH" -> RiskLevel.HIGH
                             "MEDIUM" -> RiskLevel.MEDIUM
@@ -216,24 +256,6 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
         genderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         findViewById<Spinner>(R.id.sp_gender).adapter = genderAdapter
 
-        val environments = arrayOf("Select Environment", "Supportive", "Neutral", "Challenging", "Others")
-        val envAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, environments)
-        envAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        val spEnv = findViewById<Spinner>(R.id.sp_environment)
-        spEnv.adapter = envAdapter
-        
-        val etEnvOther = findViewById<EditText>(R.id.et_environment_other)
-        spEnv.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (environments[position] == "Others") {
-                    etEnvOther.visibility = View.VISIBLE
-                } else {
-                    etEnvOther.visibility = View.GONE
-                    etEnvOther.setText("")
-                }
-            }
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
-        }
 
         // Initial Roll Number generation
         updateRollNo()

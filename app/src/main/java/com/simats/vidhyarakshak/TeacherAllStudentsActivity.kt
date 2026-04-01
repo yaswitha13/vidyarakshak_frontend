@@ -40,6 +40,9 @@ class TeacherAllStudentsActivity : ComponentActivity() {
         }
 
         // Logout
+        findViewById<ImageView>(R.id.iv_logout).setOnClickListener {
+            LogoutHelper.showLogoutConfirmation(this)
+        }
 
         // Bottom Navigation
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
@@ -92,13 +95,13 @@ class TeacherAllStudentsActivity : ComponentActivity() {
                 for (i in 0 until response.length()) {
                     val s = response.getJSONObject(i)
                     backendList.add(StudentRecord(
-                        id = "db_${s.getString("roll_no")}",
+                        id = s.optString("id", "db_${s.getString("roll_no")}"),
                         name = s.getString("name"),
                         className = s.getString("class_name"),
                         rollNo = s.getString("roll_no"),
                         gender = s.optString("gender", "Not Specified"),
                         dob = s.optString("dob", "Not Specified"),
-                        attendance = s.optDouble("attendance_percentage", 100.0).toInt(),
+                        attendance = s.optDouble("attendance_percentage", 100.0),
                         riskLevel = when(s.optString("risk_level", "LOW")) {
                             "HIGH" -> RiskLevel.HIGH
                             "MEDIUM" -> RiskLevel.MEDIUM
@@ -113,6 +116,10 @@ class TeacherAllStudentsActivity : ComponentActivity() {
                         distance = s.optString("distance", ""),
                         parentName = s.optString("parent_name", ""),
                         mobileNumber = s.optString("mobile_number", ""),
+                        parentEmail = s.optString("parent_email", ""),
+                        address = s.optString("address", "Not Specified"),
+                        lastCounselingDate = s.optString("last_counseling_date", "None"),
+                        followUpStatus = s.optString("follow_up_status", "Pending"),
                         totalClasses = s.optInt("total_classes", 0),
                         presentDays = s.optInt("present_days", 0),
                         absentDays = s.optInt("absent_days", 0)
@@ -126,9 +133,9 @@ class TeacherAllStudentsActivity : ComponentActivity() {
             },
             { error ->
                 error.printStackTrace()
-                // Fallback to local data
+                // Online-only behavior: refresh list (which will be empty) and show connection error
                 rebuildStudentList()
-                Toast.makeText(this, "Offline Mode: Showing local data", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Connection Error: Check your network", Toast.LENGTH_LONG).show()
             }
         )
         requestQueue.add(jsonArrayRequest)
@@ -163,7 +170,7 @@ class TeacherAllStudentsActivity : ComponentActivity() {
         tvName.text = r.name
         tvClass.text = "Class ${r.className}"
         tvRoll.text = "Roll No: ${r.rollNo}"
-        tvAttendance.text = "${r.attendance}%"
+        tvAttendance.text = String.format("%.1f%%", r.attendance)
         
         when (r.riskLevel) {
             RiskLevel.HIGH -> {

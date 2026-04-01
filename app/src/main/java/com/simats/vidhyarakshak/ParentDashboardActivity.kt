@@ -97,10 +97,15 @@ class ParentDashboardActivity : ComponentActivity() {
     }
 
     private fun loadStudentData() {
-        val studentRollNo = ParentSession.currentRollNo
-        val schoolCode = ParentSession.currentSchoolCode
+        val studentId = ParentSession.studentId
+        if (studentId.isEmpty()) {
+            Toast.makeText(this, "Session error: Student ID not found", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
         
-        val url = "${ApiConfig.BASE_URL}/api/student/$schoolCode/$studentRollNo?t=${System.currentTimeMillis()}"
+        val schoolCode = ParentSession.currentSchoolCode
+        val url = "${ApiConfig.BASE_URL}/api/student/id/$studentId?school_code=$schoolCode&t=${System.currentTimeMillis()}"
         val requestQueue = Volley.newRequestQueue(this)
         requestQueue.cache.clear()
 
@@ -158,10 +163,11 @@ class ParentDashboardActivity : ComponentActivity() {
     }
 
     private fun fetchRecentAlert() {
-        val rollNum = ParentSession.currentRollNo
+        val studentId = ParentSession.studentId
+        if (studentId.isEmpty()) return
+        
         val schoolCode = ParentSession.currentSchoolCode
-        // Using the same API endpoint used in ParentAlertsActivity
-        val url = "${ApiConfig.BASE_URL}/api/alerts/student/$schoolCode/$rollNum"
+        val url = "${ApiConfig.BASE_URL}/api/alerts/student/id/$studentId?school_code=$schoolCode"
 
         val request = JsonArrayRequest(
             Request.Method.GET, url, null,
@@ -181,7 +187,7 @@ class ParentDashboardActivity : ComponentActivity() {
                     tvAlertDate.text = obj.getString("date")
                     
                     val tvAlertRoll = findViewById<TextView>(R.id.tv_alert_roll)
-                    tvAlertRoll.text = "Roll No: ${obj.optString("roll_number", rollNum)}"
+                    tvAlertRoll.text = "Roll No: ${obj.optString("roll_number", ParentSession.currentRollNo)}"
                     
                     // High Risk styling
                     val isHighRisk = priority.equals("High", ignoreCase = true) || 
@@ -190,7 +196,6 @@ class ParentDashboardActivity : ComponentActivity() {
                     
                     if (isHighRisk) {
                         tvAlertType.setTextColor(Color.parseColor("#DC2626")) // Red
-                        // Removed llAlertContainer background color hack to match the clean card design
                     } else {
                         tvAlertType.setTextColor(Color.parseColor("#2563EB")) // Blue
                     }
@@ -210,9 +215,11 @@ class ParentDashboardActivity : ComponentActivity() {
     }
 
     private fun fetchCounselingDate() {
-        val rollNum = ParentSession.currentRollNo
+        val studentId = ParentSession.studentId
+        if (studentId.isEmpty()) return
+        
         val schoolCode = ParentSession.currentSchoolCode
-        val url = "${ApiConfig.BASE_URL}/get-counseling?roll_no=$rollNum&school_code=$schoolCode"
+        val url = "${ApiConfig.BASE_URL}/get-counseling?student_id=$studentId&school_code=$schoolCode"
         
         val request = JsonArrayRequest(
             Request.Method.GET, url, null,

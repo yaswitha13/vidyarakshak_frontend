@@ -25,7 +25,7 @@ def reset_and_seed():
         school_code = "32"
         
         master_admin = User(
-            full_name="VidyaRakshak Master Admin",
+            full_name="Admin",
             email=admin_email,
             password=admin_pass,
             role="Admin",
@@ -34,7 +34,7 @@ def reset_and_seed():
         db.session.add(master_admin)
         
         master_admin_profile = AdminProfile(
-            name="VidyaRakshak Master Admin",
+            name="Admin",
             email=admin_email,
             phone="",
             school="HQ",

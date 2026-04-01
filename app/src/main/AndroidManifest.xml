@@ -85,6 +85,11 @@
             android:theme="@style/Theme.VidhyaRakshak">
         </activity>
         <activity
+            android:name=".TeacherEditStudentActivity"
+            android:exported="true"
+            android:theme="@style/Theme.VidhyaRakshak">
+        </activity>
+        <activity
             android:name=".TeacherStudentInfoActivity"
             android:exported="true"
             android:theme="@style/Theme.VidhyaRakshak">

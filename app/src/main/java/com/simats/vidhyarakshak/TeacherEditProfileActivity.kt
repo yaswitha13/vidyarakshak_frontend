@@ -46,13 +46,19 @@ class TeacherEditProfileActivity : ComponentActivity() {
 
         // Save Button
         findViewById<LinearLayout>(R.id.btn_save).setOnClickListener {
+            val nameText = etName.text.toString().trim()
+            if (!nameText.matches(Regex("^[a-zA-Z\\s]{3,}$"))) {
+                Toast.makeText(this, "Username (Name) must contain only letters, spaces, and be at least 3 characters long", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
             val phoneText = etPhone.text.toString().trim()
             if (!phoneText.matches(Regex("^[6-9]\\d{9}$"))) {
                 Toast.makeText(this, "The phone number should consist of 10 digits and start from 6 to 9.", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             
-            TeacherSession.teacherName = etName.text.toString().trim()
+            TeacherSession.teacherName = nameText
             TeacherSession.teacherPhone = phoneText
             TeacherSession.gender = genders[spinnerGender.selectedItemPosition]
 

@@ -144,7 +144,8 @@
                             android:backgroundTint="#33FFFFFF"
                             android:padding="10dp"
                             android:src="@drawable/ic_edit_gray"
-                            app:tint="#FFFFFF"/>
+                            app:tint="#FFFFFF"
+                            android:visibility="gone"/>
                     </RelativeLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

@@ -91,7 +91,8 @@ class AdminDashboardActivity : ComponentActivity() {
     }
 
     private fun fetchStatsFromBackend() {
-        val url = "${ApiConfig.BASE_URL}/student-stats"
+        val schoolCode = AdminProfileRepository.schoolCode
+        val url = "${ApiConfig.BASE_URL}/student-stats?school_code=$schoolCode"
         val requestQueue = Volley.newRequestQueue(this)
 
         val jsonObjectRequest = JsonObjectRequest(
@@ -116,7 +117,7 @@ class AdminDashboardActivity : ComponentActivity() {
         requestQueue.add(jsonObjectRequest)
 
         // Also fetch teacher counts
-        val teacherUrl = "${ApiConfig.BASE_URL}/get-teachers"
+        val teacherUrl = "${ApiConfig.BASE_URL}/get-teachers?school_code=$schoolCode"
         val teacherRequest = JsonArrayRequest(Request.Method.GET, teacherUrl, null,
             { response ->
                 var approvedCount = 0
@@ -133,7 +134,8 @@ class AdminDashboardActivity : ComponentActivity() {
     }
 
     private fun fetchRecentHighRiskStudents() {
-        val url = "${ApiConfig.BASE_URL}/recent-high-risk"
+        val schoolCode = AdminProfileRepository.schoolCode
+        val url = "${ApiConfig.BASE_URL}/recent-high-risk?school_code=$schoolCode"
         val container = findViewById<LinearLayout>(R.id.ll_high_risk_students_container)
         container.removeAllViews()
 

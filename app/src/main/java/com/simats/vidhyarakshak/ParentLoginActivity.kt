@@ -70,13 +70,23 @@ class ParentLoginActivity : ComponentActivity() {
                 Request.Method.POST, url, jsonBody,
                 { response ->
                     val message = response.optString("message", "Login Successful")
-                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-
-                    ParentSession.currentRollNo = rollNoInput
-                    ParentSession.currentSchoolCode = schoolCodeInput
-                    val intent = Intent(this, ParentDashboardActivity::class.java)
-                    startActivity(intent)
-                    finish()
+                    
+                    // Extract exact matched student info from backend response
+                    val studentData = response.optJSONObject("student_data")
+                    if (studentData != null) {
+                        ParentSession.studentId = studentData.optString("id", "")
+                        ParentSession.currentRollNo = studentData.optString("roll_no", "")
+                        ParentSession.currentSchoolCode = studentData.optString("school_code", "")
+                        
+                        android.util.Log.d("ParentLogin", "Login Match: Student ID ${ParentSession.studentId}, Roll: ${ParentSession.currentRollNo}")
+                        
+                        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this, ParentDashboardActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        Toast.makeText(this, "Student data not found in response", Toast.LENGTH_SHORT).show()
+                    }
                 },
                 { error ->
                     var message = "Error connecting to server"

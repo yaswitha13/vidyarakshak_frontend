@@ -136,13 +136,13 @@ class TeacherDashboardActivity : ComponentActivity() {
                 for (i in 0 until response.length()) {
                     val s = response.getJSONObject(i)
                     backendList.add(StudentRecord(
-                        id = "db_${s.getString("roll_no")}",
+                        id = s.optString("id", "db_${s.getString("roll_no")}"),
                         name = s.getString("name"),
                         className = s.getString("class_name"),
                         rollNo = s.getString("roll_no"),
                         gender = s.optString("gender", "Not Specified"),
                         dob = s.optString("dob", "Not Specified"),
-                        attendance = s.optDouble("attendance_percentage", 100.0).toInt(),
+                        attendance = s.optDouble("attendance_percentage", 100.0),
                         riskLevel = when(s.optString("risk_level", "LOW")) {
                             "HIGH" -> RiskLevel.HIGH
                             "MEDIUM" -> RiskLevel.MEDIUM
@@ -157,6 +157,9 @@ class TeacherDashboardActivity : ComponentActivity() {
                         distance = s.optString("distance", ""),
                         parentName = s.optString("parent_name", ""),
                         mobileNumber = s.optString("mobile_number", ""),
+                        address = s.optString("address", "Not Specified"),
+                        lastCounselingDate = s.optString("last_counseling_date", "None"),
+                        followUpStatus = s.optString("follow_up_status", "Pending"),
                         totalClasses = s.optInt("total_classes", 0),
                         presentDays = s.optInt("present_days", 0),
                         absentDays = s.optInt("absent_days", 0)
@@ -170,8 +173,9 @@ class TeacherDashboardActivity : ComponentActivity() {
             },
             { error ->
                 error.printStackTrace()
-                // Fallback to local data silently as requested
+                // Update UI (will show zero counts if fetch failed)
                 updateUI()
+                Toast.makeText(this, "Dashboard Sync Failed: Server Unreachable", Toast.LENGTH_SHORT).show()
             }
         )
         requestQueue.add(jsonArrayRequest)

@@ -156,7 +156,8 @@ class AdminStudentsActivity : ComponentActivity() {
     private fun fetchStudentsFromBackend() {
         pbLoading.visibility = View.VISIBLE
         // Limit query optional to allow pulling fresh cached DB state
-        val url = "${ApiConfig.BASE_URL}/get-students?t=${System.currentTimeMillis()}"
+        val schoolCode = AdminProfileRepository.schoolCode
+        val url = "${ApiConfig.BASE_URL}/get-students?school_code=$schoolCode&t=${System.currentTimeMillis()}"
         val requestQueue = Volley.newRequestQueue(this)
         requestQueue.cache.clear()
 
@@ -166,28 +167,32 @@ class AdminStudentsActivity : ComponentActivity() {
                 val backendList = mutableListOf<StudentRecord>()
                 for (i in 0 until response.length()) {
                     val s = response.getJSONObject(i)
-                    backendList.add(StudentRecord(
-                        id = "db_${s.getString("roll_no")}",
-                        name = s.getString("name"),
-                        className = s.getString("class_name"),
-                        rollNo = s.getString("roll_no"),
-                        gender = s.optString("gender", "Not Specified"),
-                        dob = s.optString("dob", "Not Specified"),
-                        attendance = s.optDouble("attendance_percentage", 100.0).toInt(),
-                        riskLevel = when(s.optString("risk_level", "LOW")) {
-                            "HIGH" -> RiskLevel.HIGH
-                            "MEDIUM" -> RiskLevel.MEDIUM
-                            else -> RiskLevel.LOW
-                        },
-                        mathScore = s.optInt("math_score", 0),
-                        sciScore = s.optInt("sci_score", 0),
-                        engScore = s.optInt("eng_score", 0),
-                        socScore = s.optInt("soc_score", 0),
-                        familyIncome = s.optString("family_income", ""),
-                        parentsEdu = s.optString("parents_edu", ""),
-                        distance = s.optString("distance", ""),
+                backendList.add(StudentRecord(
+                    id = s.optString("id", "db_${s.getString("roll_no")}"),
+                    name = s.getString("name"),
+                    className = s.getString("class_name"),
+                    rollNo = s.getString("roll_no"),
+                    gender = s.optString("gender", "Not Specified"),
+                    dob = s.optString("dob", "Not Specified"),
+                    attendance = s.optDouble("attendance_percentage", 100.0),
+                    riskLevel = when(s.optString("risk_level", "LOW")) {
+                        "HIGH" -> RiskLevel.HIGH
+                        "MEDIUM" -> RiskLevel.MEDIUM
+                        else -> RiskLevel.LOW
+                    },
+                    mathScore = s.optInt("math_score", 0),
+                    sciScore = s.optInt("sci_score", 0),
+                    engScore = s.optInt("eng_score", 0),
+                    socScore = s.optInt("soc_score", 0),
+                    familyIncome = s.optString("family_income", ""),
+                    parentsEdu = s.optString("parents_edu", ""),
+                    distance = s.optString("distance", ""),
                         parentName = s.optString("parent_name", ""),
                         mobileNumber = s.optString("mobile_number", ""),
+                        parentEmail = s.optString("parent_email", ""),
+                        address = s.optString("address", "Not Specified"),
+                        lastCounselingDate = s.optString("last_counseling_date", "None"),
+                        followUpStatus = s.optString("follow_up_status", "Pending"),
                         totalClasses = s.optInt("total_classes", 0),
                         presentDays = s.optInt("present_days", 0),
                         absentDays = s.optInt("absent_days", 0)
@@ -209,6 +214,11 @@ class AdminStudentsActivity : ComponentActivity() {
 
     private fun rebuildStudentList() {
         displayList.clear()
+        
+        fun normalize(c: String): String = c.lowercase()
+            .replace("st", "").replace("nd", "").replace("rd", "").replace("th", "")
+            .replace("class", "").trim()
+
         for (record in StudentRepository.students) {
             val matchesRisk = when (currentRiskFilter) {
                 "Low Risk"    -> record.riskLevel == RiskLevel.LOW
@@ -216,9 +226,11 @@ class AdminStudentsActivity : ComponentActivity() {
                 "High Risk"   -> record.riskLevel == RiskLevel.HIGH
                 else          -> true
             }
-            val matchesClass = when (currentClassFilter) {
-                "All Classes" -> true
-                else          -> record.className == classMap[currentClassFilter]
+            
+            val matchesClass = if (currentClassFilter == "All Classes") {
+                true
+            } else {
+                normalize(record.className) == normalize(currentClassFilter)
             }
 
             if (matchesRisk && matchesClass) {
@@ -255,7 +267,7 @@ class AdminStudentsActivity : ComponentActivity() {
             holder.tvName.text = r.name
             holder.tvClass.text = "Class ${r.className}"
             holder.tvRoll.text = "Roll No: ${r.rollNo}"
-            holder.tvAttendance.text = "${r.attendance}%"
+            holder.tvAttendance.text = String.format("%.1f%%", r.attendance)
 
             when (r.riskLevel) {
                 RiskLevel.HIGH -> {

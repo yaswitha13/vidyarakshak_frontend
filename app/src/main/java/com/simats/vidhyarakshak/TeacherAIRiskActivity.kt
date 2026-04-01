@@ -76,6 +76,9 @@ class TeacherAIRiskActivity : AppCompatActivity() {
         }
 
         // Logout
+        findViewById<ImageView>(R.id.iv_logout).setOnClickListener {
+            LogoutHelper.showLogoutConfirmation(this)
+        }
 
         // View All Students Button
         findViewById<MaterialButton>(R.id.btn_view_all).setOnClickListener {
@@ -237,8 +240,8 @@ class TeacherAIRiskActivity : AppCompatActivity() {
         }
 
         rightCol.addView(TextView(this).apply {
-            text = "${r.attendance}% Attendance"
-            setTextColor(if (r.attendance < 75) Color.parseColor("#EF4444") else Color.parseColor("#1E293B"))
+            text = String.format("%.1f%% Attendance", r.attendance)
+            setTextColor(if (r.attendance < 75.0) Color.parseColor("#EF4444") else Color.parseColor("#1E293B"))
             textSize = 14f
             setTypeface(null, Typeface.BOLD)
         })

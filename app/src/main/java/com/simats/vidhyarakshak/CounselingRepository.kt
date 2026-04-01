@@ -15,7 +15,8 @@ data class CounselingRecord(
     val parentInvolvement: String = "",
     val notes: String = "",
     val actionPlan: String = "",
-    val followupDate: String = ""
+    val followupDate: String = "",
+    val counselingStatus: String = "Upcoming"
 )
 
 object CounselingRepository {

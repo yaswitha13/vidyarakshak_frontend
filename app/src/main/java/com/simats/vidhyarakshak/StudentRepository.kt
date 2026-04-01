@@ -15,7 +15,7 @@ data class StudentRecord(
     val rollNo: String,
     val gender: String,
     val dob: String,
-    val attendance: Int,
+    val attendance: Double,
     val riskLevel: RiskLevel,
     val mathScore: Int,
     val sciScore: Int,
@@ -26,6 +26,7 @@ data class StudentRecord(
     val distance: String,
     val parentName: String,
     val mobileNumber: String,
+    val parentEmail: String = "",
     val guardianRelation: String = "Father",
     val address: String = "Vidhyanagar Village",
     val lastCounselingDate: String = "None",
@@ -39,13 +40,13 @@ data class StudentRecord(
     /** Human-readable alert message generated from the student's risk profile. */
     fun alertMessage(): String = when (riskLevel) {
         RiskLevel.HIGH -> when {
-            attendance < 65 -> "Continuous absence — attendance at $attendance%. Immediate intervention needed."
+            attendance < 65.0 -> "Continuous absence — attendance at $attendance%. Immediate intervention needed."
             mathScore < 50 || sciScore < 50 || engScore < 50 ->
                 "Grades dropped significantly. Average score below passing threshold."
             else -> "Multiple risk indicators detected. Requires urgent follow-up."
         }
         RiskLevel.MEDIUM -> when {
-            attendance in 65..74 -> "Attendance declining ($attendance%). Monitor closely."
+            attendance >= 65.0 && attendance < 75.0 -> "Attendance declining ($attendance%). Monitor closely."
             else -> "Missed consecutive assignments. Performance needs attention."
         }
         RiskLevel.LOW -> "Student performing well. Routine check recommended."
@@ -56,120 +57,7 @@ object StudentRepository {
 
     private var nextId = 100
 
-    val students: MutableList<StudentRecord> = mutableListOf(
-        StudentRecord(
-            id = "card_rahul",
-            name = "Rahul Kumar",
-            className = "10th",
-            rollNo = "1001",
-            gender = "Male",
-            dob = "12/05/2009",
-            attendance = 85,
-            riskLevel = RiskLevel.LOW,
-            mathScore = 82, sciScore = 78, engScore = 85, socScore = 80,
-            familyIncome = "₹15,000-25,000",
-            parentsEdu = "High School",
-            distance = "3 km",
-            parentName = "Suresh Kumar",
-            mobileNumber = "98765 43210"
-        ),
-        StudentRecord(
-            id = "card_priya",
-            name = "Priya Sharma",
-            className = "10th",
-            rollNo = "1002",
-            gender = "Female",
-            dob = "24/11/2009",
-            attendance = 92,
-            riskLevel = RiskLevel.LOW,
-            mathScore = 90, sciScore = 88, engScore = 92, socScore = 85,
-            familyIncome = "₹25,000-35,000",
-            parentsEdu = "Graduate",
-            distance = "2 km",
-            parentName = "Vijay Sharma",
-            mobileNumber = "98765 43211"
-        ),
-        StudentRecord(
-            id = "card_amit",
-            name = "Amit Verma",
-            className = "9th",
-            rollNo = "901",
-            gender = "Male",
-            dob = "10/02/2010",
-            attendance = 65,
-            riskLevel = RiskLevel.HIGH,
-            mathScore = 45, sciScore = 50, engScore = 48, socScore = 55,
-            familyIncome = "₹10,000-15,000",
-            parentsEdu = "Primary",
-            distance = "8 km",
-            parentName = "Manoj Verma",
-            mobileNumber = "98765 43212"
-        ),
-        StudentRecord(
-            id = "card_sneha",
-            name = "Sneha Patel",
-            className = "9th",
-            rollNo = "902",
-            gender = "Female",
-            dob = "05/08/2010",
-            attendance = 75,
-            riskLevel = RiskLevel.MEDIUM,
-            mathScore = 65, sciScore = 70, engScore = 68, socScore = 72,
-            familyIncome = "₹20,000-30,000",
-            parentsEdu = "High School",
-            distance = "5 km",
-            parentName = "Raj Patel",
-            mobileNumber = "98765 43213"
-        ),
-        StudentRecord(
-            id = "card_rajesh",
-            name = "Rajesh Singh",
-            className = "8th",
-            rollNo = "801",
-            gender = "Male",
-            dob = "18/03/2011",
-            attendance = 58,
-            riskLevel = RiskLevel.HIGH,
-            mathScore = 40, sciScore = 42, engScore = 38, socScore = 45,
-            familyIncome = "₹8,000-12,000",
-            parentsEdu = "Primary",
-            distance = "10 km",
-            parentName = "Karan Singh",
-            mobileNumber = "98765 43214"
-        ),
-        StudentRecord(
-            id = "card_ramesh",
-            name = "Ramesh Yadav",
-            className = "8th",
-            rollNo = "802",
-            gender = "Male",
-            dob = "15/05/2011",
-            attendance = 78,
-            riskLevel = RiskLevel.HIGH,
-            mathScore = 55, sciScore = 60, engScore = 58, socScore = 62,
-            familyIncome = "₹12,000-18,000",
-            parentsEdu = "Middle School",
-            distance = "7 km",
-            parentName = "Deepak Yadav",
-            mobileNumber = "98765 43215"
-        ),
-        StudentRecord(
-            id = "card_anjali",
-            name = "Anjali Singh",
-            className = "8th",
-            rollNo = "803",
-            gender = "Female",
-            dob = "21/09/2011",
-            attendance = 92,
-            riskLevel = RiskLevel.LOW,
-            mathScore = 95, sciScore = 92, engScore = 94, socScore = 90,
-            familyIncome = "₹30,000-45,000",
-            parentsEdu = "Post Graduate",
-            distance = "3 km",
-            parentName = "Anand Singh",
-            mobileNumber = "98765 43216"
-        )
-    )
+    val students: MutableList<StudentRecord> = mutableListOf()
 
     /** Refreshes students list from backend data. */
     fun syncStudents(backendStudents: List<StudentRecord>) {
@@ -188,7 +76,9 @@ object StudentRepository {
         parentsEdu: String = "",
         distance: String = "",
         parentName: String = "",
-        mobileNumber: String = ""
+        mobileNumber: String = "",
+        parentEmail: String = "",
+        address: String = "Not Specified"
     ): StudentRecord {
         val record = StudentRecord(
             id = "card_new_${nextId++}",
@@ -197,14 +87,16 @@ object StudentRepository {
             rollNo = rollNo,
             gender = gender,
             dob = dob,
-            attendance = 100,          // new student starts with full attendance
-            riskLevel = RiskLevel.LOW, // default until AI evaluates
+            attendance = 100.0,
+            riskLevel = RiskLevel.LOW,
             mathScore = 0, sciScore = 0, engScore = 0, socScore = 0,
             familyIncome = familyIncome,
             parentsEdu = parentsEdu,
             distance = distance,
             parentName = if (parentName.isNotEmpty()) parentName else "Guardian of $name",
-            mobileNumber = if (mobileNumber.isNotEmpty()) mobileNumber else "90000 00000"
+            mobileNumber = if (mobileNumber.isNotEmpty()) mobileNumber else "90000 00000",
+            parentEmail = parentEmail,
+            address = address
         )
         students.add(record)
         return record
@@ -246,9 +138,9 @@ object StudentRepository {
         if (index != -1) {
             val student = students[index]
             val newAttendance = if (isPresent) {
-                (student.attendance + 1).coerceAtMost(100)
+                (student.attendance + 1.0).coerceAtMost(100.0)
             } else {
-                (student.attendance - 2).coerceAtLeast(0)
+                (student.attendance - 2.0).coerceAtLeast(0.0)
             }
             students[index] = student.copy(attendance = newAttendance)
         }
@@ -288,7 +180,9 @@ object StudentRepository {
 }
 
 object ParentSession {
+    var studentId: String = "" // Backend ID
     var currentRollNo: String = "" // Set during login
     var currentSchoolCode: String = "" // Set during login
+    var role: String = "Parent"
 }
 

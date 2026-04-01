@@ -92,8 +92,8 @@ class ParentEditProfileActivity : ComponentActivity() {
             val newName = etParentName.text.toString().trim()
             val newPhone = etPhone.text.toString().trim()
 
-            if (newName.isEmpty()) {
-                etParentName.error = "Name cannot be empty"
+            if (newName.isEmpty() || !newName.matches(Regex("^[a-zA-Z\\s]{3,}$"))) {
+                Toast.makeText(this, "Username (Name) must contain only letters, spaces, and be at least 3 characters long", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
 

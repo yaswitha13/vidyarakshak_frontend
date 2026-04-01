@@ -32,6 +32,9 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
     private lateinit var tvClassSubtitle: TextView
     private lateinit var llStudentList: LinearLayout
 
+    private lateinit var spinnerSession: android.widget.Spinner
+    private val SESSION_OPTIONS = listOf("DEFAULT", "MORNING", "AFTERNOON", "PERIOD_1", "PERIOD_2", "PERIOD_3", "PERIOD_4", "PERIOD_5", "PERIOD_6", "PERIOD_7", "PERIOD_8")
+
     // Track attendance status per student: 0 = none, 1 = present, 2 = absent
     private val attendanceStatus = mutableMapOf<String, Int>()
 
@@ -46,6 +49,7 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
         llStudentList = findViewById(R.id.ll_student_attendance_list)
 
         setupDatePicker()
+        setupSessionSpinner()
 
         // Logout
 
@@ -56,10 +60,11 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
             jsonBody.put("school_code", TeacherSession.currentSchoolCode)
             jsonBody.put("class_name", TeacherSession.assignedClass)
             jsonBody.put("date", findViewById<TextView>(R.id.tv_selected_date).text.toString())
+            jsonBody.put("session_id", spinnerSession.selectedItem.toString())
             
             val recordsArray = JSONArray()
             TeacherSession.classStudents().forEach { student ->
-                val status = attendanceStatus[student.id] ?: 1 // Default to PRESENT (1)
+                val status = attendanceStatus[student.rollNo] ?: 1 // Default to PRESENT (1)
                 val record = JSONObject()
                 record.put("roll_no", student.rollNo)
                 record.put("class_name", student.className)
@@ -84,13 +89,13 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
                             for (i in 0 until response.length()) {
                                 val s = response.getJSONObject(i)
                                 backendList.add(StudentRecord(
-                                    id = "db_${s.getString("roll_no")}",
+                                    id = s.optString("id", "db_${s.getString("roll_no")}"),
                                     name = s.getString("name"),
                                     className = s.getString("class_name"),
                                     rollNo = s.getString("roll_no"),
                                     gender = s.optString("gender", "Not Specified"),
                                     dob = s.optString("dob", "Not Specified"),
-                                    attendance = s.optDouble("attendance_percentage", 100.0).toInt(),
+                                    attendance = s.optDouble("attendance_percentage", 100.0),
                                     riskLevel = when(s.optString("risk_level", "LOW")) {
                                         "HIGH" -> RiskLevel.HIGH
                                         "MEDIUM" -> RiskLevel.MEDIUM
@@ -105,13 +110,16 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
                                     distance = s.optString("distance", ""),
                                     parentName = s.optString("parent_name", ""),
                                     mobileNumber = s.optString("mobile_number", ""),
+                                    address = s.optString("address", "Not Specified"),
+                                    lastCounselingDate = s.optString("last_counseling_date", "None"),
+                                    followUpStatus = s.optString("follow_up_status", "Pending"),
                                     totalClasses = s.optInt("total_classes", 0),
                                     presentDays = s.optInt("present_days", 0),
                                     absentDays = s.optInt("absent_days", 0)
                                 ))
                             }
                             StudentRepository.syncStudents(backendList)
-                            Toast.makeText(this, "attdence saved succfully", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "Attendance saved successfully", Toast.LENGTH_SHORT).show()
                             finish()
                         },
                         {
@@ -123,7 +131,17 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
                     requestQueue.add(syncReq)
                 },
                 { error ->
-                    Toast.makeText(this, "Server Error: ${error.message}", Toast.LENGTH_SHORT).show()
+                    val body = error.networkResponse?.data?.let { String(it) } ?: ""
+                    val message = if (body.isNotBlank()) {
+                        try {
+                            JSONObject(body).optString("message", error.message ?: "Unknown Error")
+                        } catch (e: Exception) {
+                            error.message ?: "Unknown Error"
+                        }
+                    } else {
+                        error.message ?: "Network or Server Error"
+                    }
+                    Toast.makeText(this, "Save Failed: $message", Toast.LENGTH_LONG).show()
                 }
             )
             requestQueue.add(request)
@@ -164,7 +182,33 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        buildStudentCards()
+        buildStudentCards() // Build initial list with defaults
+        loadExistingAttendance() // Overlay with saved data from server
+    }
+
+    private fun loadExistingAttendance() {
+        val date = findViewById<TextView>(R.id.tv_selected_date).text.toString()
+        val sessionId = spinnerSession.selectedItem.toString()
+        val schoolCode = java.net.URLEncoder.encode(TeacherSession.currentSchoolCode, "UTF-8")
+        val className = java.net.URLEncoder.encode(TeacherSession.assignedClass, "UTF-8")
+        val url = "${ApiConfig.BASE_URL}/save-attendance?school_code=$schoolCode&class_name=$className&date=$date&session_id=$sessionId&t=${System.currentTimeMillis()}"
+
+        val requestQueue = Volley.newRequestQueue(this)
+        val request = com.android.volley.toolbox.JsonArrayRequest(Request.Method.GET, url, null,
+            { response ->
+                for (i in 0 until response.length()) {
+                    val log = response.getJSONObject(i)
+                    val roll = log.getString("roll_no")
+                    val status = log.getString("status") // PRESENT or ABSENT
+                    
+                    attendanceStatus[roll] = if (status == "PRESENT") 1 else 2
+                }
+                buildStudentCards() // Rebuild UI with correct selections
+            },
+            { /* Ignore errors on load, fallback to defaults already shown */ }
+        )
+        requestQueue.cache.clear()
+        requestQueue.add(request)
     }
 
     // ── Build student attendance cards from TeacherSession ──────────────────
@@ -228,18 +272,20 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
             text = student.name
             setTextColor(Color.parseColor("#1E293B"))
             textSize = 18f
-            setTypeface(typeface, Typeface.BOLD)
+            setTypeface(null, Typeface.BOLD)
         })
         infoCol.addView(TextView(this).apply {
             text = "Roll No: ${student.rollNo}"
             setTextColor(Color.parseColor("#64748B"))
             textSize = 14f
         })
+
         topRow.addView(infoCol)
 
-        // Initialize student default to PRESENT
-        attendanceStatus[student.id] = 1
-        presentCount++
+        // Initialize student default to PRESENT if not already in map
+        val currentStat = attendanceStatus[student.rollNo] ?: 1
+        attendanceStatus[student.rollNo] = currentStat
+        if (currentStat == 1) presentCount++ else absentCount++
 
         val btnRow = LinearLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -251,20 +297,30 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
 
         val btnPresent = TextView(this).apply {
             text = "✓ Present"
-            setTextColor(Color.parseColor("#16A34A")) // Active Green
+            if (currentStat == 1) {
+                setTextColor(Color.parseColor("#16A34A")) // Active Green
+                setBackgroundResource(R.drawable.bg_pill_green)
+            } else {
+                setTextColor(Color.parseColor("#1E293B"))
+                setBackgroundResource(R.drawable.bg_btn_outline_gray)
+            }
             textSize = 14f
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            setBackgroundResource(R.drawable.bg_pill_green) // Active Green
         }
 
         val btnAbsent = TextView(this).apply {
             text = "✕ Absent"
-            setTextColor(Color.parseColor("#1E293B"))
+            if (currentStat == 2) {
+                setTextColor(Color.parseColor("#EF4444")) // Active Red
+                setBackgroundResource(R.drawable.bg_pill_red)
+            } else {
+                setTextColor(Color.parseColor("#1E293B"))
+                setBackgroundResource(R.drawable.bg_btn_outline_gray)
+            }
             textSize = 14f
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            setBackgroundResource(R.drawable.bg_btn_outline_gray)
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -278,14 +334,13 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
         topRow.addView(btnRow)
         wrapper.addView(topRow)
 
-        // ── Click handlers ───────────────────────────────────────────────
-        val studentId = student.id
+        val rollNo = student.rollNo
 
         btnPresent.setOnClickListener {
-            val prev = attendanceStatus[studentId] ?: 0
+            val prev = attendanceStatus[rollNo] ?: 0
             if (prev != 1) {
                 if (prev == 2) absentCount--
-                attendanceStatus[studentId] = 1
+                attendanceStatus[rollNo] = 1
                 presentCount++
                 // Update UI
                 btnPresent.setBackgroundResource(R.drawable.bg_pill_green)
@@ -297,10 +352,10 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
         }
 
         btnAbsent.setOnClickListener {
-            val prev = attendanceStatus[studentId] ?: 0
+            val prev = attendanceStatus[rollNo] ?: 0
             if (prev != 2) {
                 if (prev == 1) presentCount--
-                attendanceStatus[studentId] = 2
+                attendanceStatus[rollNo] = 2
                 absentCount++
                 // Update UI
                 btnAbsent.setBackgroundResource(R.drawable.bg_pill_red)
@@ -330,7 +385,25 @@ class TeacherMarkAttendanceActivity : AppCompatActivity() {
         findViewById<View>(R.id.ll_date_picker).setOnClickListener {
             DatePickerDialog(this, { _, y, m, d ->
                 tvDate.text = "$d/${m + 1}/$y"
+                loadExistingAttendance() // Fetch for new date
             }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
+        }
+    }
+
+    private fun setupSessionSpinner() {
+        spinnerSession = findViewById(R.id.spinner_session)
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_item, SESSION_OPTIONS)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerSession.adapter = adapter
+        
+        spinnerSession.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                // When session changes, reload data for that specific session
+                attendanceStatus.clear() // Reset local state before overlaying
+                buildStudentCards() // Re-render with defaults first
+                loadExistingAttendance()
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
     }
 

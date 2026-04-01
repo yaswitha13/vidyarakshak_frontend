@@ -301,14 +301,14 @@
                         android:textStyle="bold" />
 
                     <!-- Address -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="Address"
-                        android:textColor="#1E293B"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="Address *"
+                            android:textColor="#1E293B"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     <EditText
                         android:id="@+id/et_address"
                         android:layout_width="match_parent"
@@ -325,14 +325,14 @@
                         android:importantForAutofill="no" />
 
                     <!-- Annual Income -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="Annual Family Income"
-                        android:textColor="#1E293B"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="Annual Family Income *"
+                            android:textColor="#1E293B"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     <EditText
                         android:id="@+id/et_income"
                         android:layout_width="match_parent"
@@ -346,27 +346,6 @@
                         android:textSize="14sp"
                         android:importantForAutofill="no" />
 
-                    <!-- Parents Education -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="Parents Education Level"
-                        android:textColor="#1E293B"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                    <EditText
-                        android:id="@+id/et_education"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_input_rounded"
-                        android:hint="e.g., Primary, Secondary, Graduate"
-                        android:padding="12dp"
-                        android:textColor="#1E293B"
-                        android:textColorHint="#64748B"
-                        android:textSize="14sp"
-                        android:importantForAutofill="no" />
                         
                     <!-- Number of Siblings -->
                     <TextView
@@ -391,36 +370,6 @@
                         android:textSize="14sp"
                         android:importantForAutofill="no" />
 
-                    <!-- Home Environment -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="Home Environment"
-                        android:textColor="#1E293B"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                    <Spinner
-                        android:id="@+id/sp_environment"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_input_rounded" />
-
-                    <!-- Home Environment Other (Hidden by default) -->
-                    <EditText
-                        android:id="@+id/et_environment_other"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_input_rounded"
-                        android:hint="Please specify environment"
-                        android:padding="12dp"
-                        android:textColor="#1E293B"
-                        android:textColorHint="#64748B"
-                        android:textSize="14sp"
-                        android:visibility="gone"
-                        android:importantForAutofill="no" />
 
                     <!-- Father's Occupation -->
                     <TextView
@@ -467,14 +416,14 @@
                         android:importantForAutofill="no" />
 
                     <!-- Distance from School -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="Distance from School"
-                        android:textColor="#1E293B"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="Distance from School *"
+                            android:textColor="#1E293B"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     <EditText
                         android:id="@+id/et_distance"
                         android:layout_width="match_parent"

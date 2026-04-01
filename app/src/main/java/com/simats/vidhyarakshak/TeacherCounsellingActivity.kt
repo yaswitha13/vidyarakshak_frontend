@@ -97,6 +97,18 @@ class TeacherCounsellingActivity : AppCompatActivity() {
             val request = JsonObjectRequest(Request.Method.POST, url, jsonBody,
                 { _ ->
                     Toast.makeText(this, "Counseling Record Saved Systematically!", Toast.LENGTH_SHORT).show()
+                    
+                    // Sync with local repository so student info reflects new followup date immediately
+                    selectedStudent?.let { s ->
+                        val index = StudentRepository.students.indexOfFirst { it.id == s.id }
+                        if (index != -1) {
+                            StudentRepository.students[index] = StudentRepository.students[index].copy(
+                                lastCounselingDate = date,
+                                followUpStatus = etFollowup.text.toString().ifBlank { "Pending" }
+                            )
+                        }
+                    }
+
                     // Refresh histories
                     fetchTeacherHistoryFromBackend()
                     if (selectedStudent != null) fetchHistoryFromBackend(selectedStudent.rollNo)
@@ -268,7 +280,7 @@ class TeacherCounsellingActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_student_name).text = student.name
         findViewById<TextView>(R.id.tv_student_class_roll).text = "${student.className} - ${student.rollNo}"
         findViewById<TextView>(R.id.tv_student_risk).text = student.riskLevel.name
-        findViewById<TextView>(R.id.tv_student_attendance).text = "${student.attendance}%"
+        findViewById<TextView>(R.id.tv_student_attendance).text = String.format("%.1f%%", student.attendance)
 
         // Color risk text
         val riskColor = when(student.riskLevel) {
@@ -288,7 +300,8 @@ class TeacherCounsellingActivity : AppCompatActivity() {
         container.removeAllViews()
 
         val teacherName = TeacherSession.teacherName
-        val url = "${ApiConfig.BASE_URL}/get-counseling?counselor_name=$teacherName"
+        val schoolCode = TeacherSession.currentSchoolCode
+        val url = "${ApiConfig.BASE_URL}/get-counseling?counselor_name=$teacherName&school_code=$schoolCode"
         val requestQueue = Volley.newRequestQueue(this)
         
         val request = JsonArrayRequest(Request.Method.GET, url, null,
@@ -329,7 +342,8 @@ class TeacherCounsellingActivity : AppCompatActivity() {
             parentInvolvement = r.optString("parent_involvement"),
             notes = r.optString("notes"),
             actionPlan = r.optString("action_plan"),
-            followupDate = r.optString("followup_date")
+            followupDate = r.optString("followup_date"),
+            counselingStatus = r.optString("counseling_status", "Upcoming")
         )
     }
 
@@ -348,7 +362,8 @@ class TeacherCounsellingActivity : AppCompatActivity() {
         val historyContainer = findViewById<android.widget.LinearLayout>(R.id.ll_history_cards_container)
         historyContainer.removeAllViews()
 
-        val url = "${ApiConfig.BASE_URL}/get-counseling?roll_no=$rollNo"
+        val schoolCode = TeacherSession.currentSchoolCode
+        val url = "${ApiConfig.BASE_URL}/get-counseling?roll_no=$rollNo&school_code=$schoolCode"
         val requestQueue = Volley.newRequestQueue(this)
         val request = JsonArrayRequest(Request.Method.GET, url, null,
             { response ->
@@ -387,8 +402,37 @@ class TeacherCounsellingActivity : AppCompatActivity() {
         cardView.findViewById<TextView>(R.id.tv_history_date).text = "🗓️ ${record.sessionDate}"
         cardView.findViewById<TextView>(R.id.tv_history_counselor).text = "By: ${record.counselorName}"
         cardView.findViewById<TextView>(R.id.tv_history_type).text = record.counselingType
+        cardView.findViewById<TextView>(R.id.tv_history_type_tag).text = record.counselingType.uppercase()
         cardView.findViewById<TextView>(R.id.tv_history_notes).text = record.notes
         cardView.findViewById<TextView>(R.id.tv_history_action).text = "Action: ${record.actionPlan}"
+        
+        // Update Status Badge
+        val tvStatus = cardView.findViewById<TextView>(R.id.tv_history_status)
+        try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            val sessionDate = sdf.parse(record.sessionDate)
+            val today = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.time
+            
+            if (sessionDate != null) {
+                if (sessionDate.before(today)) {
+                    tvStatus.text = "COMPLETED"
+                    tvStatus.setTextColor(android.graphics.Color.parseColor("#10B981")) // Green
+                    tvStatus.setBackgroundResource(R.drawable.bg_pill_green_light)
+                } else if (sessionDate.after(today)) {
+                    tvStatus.text = "UPCOMING"
+                    tvStatus.setTextColor(android.graphics.Color.parseColor("#F59E0B")) // Orange
+                    tvStatus.setBackgroundResource(R.drawable.bg_pill_blue_light)
+                } else {
+                    tvStatus.text = "TODAY"
+                    tvStatus.setTextColor(android.graphics.Color.parseColor("#8B5CF6")) // Purple
+                    tvStatus.setBackgroundResource(R.drawable.bg_stat_purple_light)
+                }
+            } else {
+                tvStatus.visibility = android.view.View.GONE
+            }
+        } catch (e: Exception) {
+            tvStatus.visibility = android.view.View.GONE
+        }
 
         cardView.setOnClickListener {
             showHistoryDetailsDialog(
@@ -412,8 +456,37 @@ class TeacherCounsellingActivity : AppCompatActivity() {
         cardView.findViewById<TextView>(R.id.tv_history_date).text = "🗓️ ${record.sessionDate}"
         cardView.findViewById<TextView>(R.id.tv_history_counselor).text = "Student: ${record.studentName} (${record.studentRollNo})"
         cardView.findViewById<TextView>(R.id.tv_history_type).text = record.counselingType
+        cardView.findViewById<TextView>(R.id.tv_history_type_tag).text = record.counselingType.uppercase()
         cardView.findViewById<TextView>(R.id.tv_history_notes).text = record.notes
         cardView.findViewById<TextView>(R.id.tv_history_action).text = "Action: ${record.actionPlan}"
+
+        // Update Status Badge
+        val tvStatus = cardView.findViewById<TextView>(R.id.tv_history_status)
+        try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            val sessionDate = sdf.parse(record.sessionDate)
+            val today = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.time
+            
+            if (sessionDate != null) {
+                if (sessionDate.before(today)) {
+                    tvStatus.text = "COMPLETED"
+                    tvStatus.setTextColor(android.graphics.Color.parseColor("#10B981")) // Green
+                    tvStatus.setBackgroundResource(R.drawable.bg_pill_green_light)
+                } else if (sessionDate.after(today)) {
+                    tvStatus.text = "UPCOMING"
+                    tvStatus.setTextColor(android.graphics.Color.parseColor("#F59E0B")) // Orange
+                    tvStatus.setBackgroundResource(R.drawable.bg_pill_blue_light)
+                } else {
+                    tvStatus.text = "TODAY"
+                    tvStatus.setTextColor(android.graphics.Color.parseColor("#8B5CF6")) // Purple
+                    tvStatus.setBackgroundResource(R.drawable.bg_stat_purple_light)
+                }
+            } else {
+                tvStatus.visibility = android.view.View.GONE
+            }
+        } catch (e: Exception) {
+            tvStatus.visibility = android.view.View.GONE
+        }
 
         cardView.setOnClickListener {
             showHistoryDetailsDialog(
@@ -429,20 +502,40 @@ class TeacherCounsellingActivity : AppCompatActivity() {
         val etSessionDate = findViewById<EditText>(R.id.et_session_date)
         val etFollowupDate = findViewById<EditText>(R.id.et_followup_date)
 
-        val datePickerListener = { target: EditText ->
+        etSessionDate.setOnClickListener {
             val c = Calendar.getInstance()
             val year = c.get(Calendar.YEAR)
             val month = c.get(Calendar.MONTH)
             val day = c.get(Calendar.DAY_OF_MONTH)
 
-            DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+            val picker = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
                 val date = "$selectedYear-${selectedMonth + 1}-$selectedDay"
-                target.setText(date)
-            }, year, month, day).show()
+                etSessionDate.setText(date)
+            }, year, month, day)
+            
+            // Only allow present date
+            picker.datePicker.minDate = c.timeInMillis
+            picker.datePicker.maxDate = c.timeInMillis
+            picker.show()
         }
 
-        etSessionDate.setOnClickListener { datePickerListener(etSessionDate) }
-        etFollowupDate.setOnClickListener { datePickerListener(etFollowupDate) }
+        etFollowupDate.setOnClickListener {
+            val c = Calendar.getInstance()
+            val year = c.get(Calendar.YEAR)
+            val month = c.get(Calendar.MONTH)
+            val day = c.get(Calendar.DAY_OF_MONTH)
+
+            val picker = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+                val date = "$selectedYear-${selectedMonth + 1}-$selectedDay"
+                etFollowupDate.setText(date)
+            }, year, month, day)
+            
+            // Only allow future dates (starting from tomorrow)
+            val tomorrow = Calendar.getInstance()
+            tomorrow.add(Calendar.DAY_OF_YEAR, 1)
+            picker.datePicker.minDate = tomorrow.timeInMillis
+            picker.show()
+        }
     }
     private fun showHistoryDetailsDialog(
         date: String,

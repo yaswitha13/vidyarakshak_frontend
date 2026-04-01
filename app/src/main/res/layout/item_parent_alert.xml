@@ -101,7 +101,8 @@
                 android:textAllCaps="true"
                 android:textColor="#3B82F6"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Notification Content -->

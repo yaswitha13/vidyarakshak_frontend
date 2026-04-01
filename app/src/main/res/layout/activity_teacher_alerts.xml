@@ -24,7 +24,8 @@
             android:layout_height="24dp"
             android:src="@android:drawable/ic_menu_revert"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:visibility="gone"/>
 
         <ImageView
             android:layout_width="28dp"

@@ -1,10 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FCFB"
+    android:background="@drawable/bg_login_gradient"
     tools:context=".AdminLoginActivity">
 
     <!-- Top Back Navigation -->
@@ -35,7 +36,7 @@
             android:text="Back"
             android:textColor="#1E293B"
             android:textSize="16sp"
-            android:textStyle="normal" />
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
@@ -49,65 +50,56 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
+            android:gravity="center"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="16dp"
             android:paddingBottom="40dp">
 
             <!-- App Logo -->
             <ImageView
                 android:id="@+id/iv_logo"
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:layout_marginTop="20dp"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_marginBottom="12dp"
                 android:src="@drawable/ic_vidyarakshak_logo" />
 
             <!-- App Name -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="VidyaRakshak"
-                android:textColor="#0F172A"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <!-- Tagline -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Protecting Education, Securing Futures"
-                android:textColor="#64748B"
-                android:textSize="14sp" />
+                android:text="VidhyaRakshak"
+                android:textColor="#1E293B"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="4dp"/>
 
             <!-- Screen Title -->
             <TextView
                 android:id="@+id/tv_login_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
                 android:text="Admin Login"
-                android:textColor="#1E293B"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textColor="#0F172A"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="4dp"/>
 
             <!-- Subtitle -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:text="Sign in to continue"
                 android:textColor="#64748B"
-                android:textSize="16sp" />
+                android:textSize="14sp"
+                android:layout_marginBottom="24dp" />
 
             <!-- Login Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
-                android:layout_marginTop="32dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
+                app:cardElevation="8dp"
                 app:cardBackgroundColor="#FFFFFF">
 
                 <LinearLayout
@@ -116,30 +108,30 @@
                     android:orientation="vertical"
                     android:padding="24dp">
 
+                    <!-- School Code -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="School Code"
                         android:textColor="#0F172A"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_input_field"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="12dp"
-                        android:paddingEnd="12dp">
-
+                        android:paddingEnd="12dp"
+                        android:layout_marginBottom="16dp">
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_school_white"
-                            app:tint="#94A3B8" />
-
+                            app:tint="#000000" />
                         <EditText
                             android:id="@+id/et_school_code"
                             android:layout_width="match_parent"
@@ -153,33 +145,30 @@
                             android:textSize="15sp" />
                     </LinearLayout>
 
-
-
+                    <!-- Email Address -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
                         android:text="Email Address"
                         android:textColor="#0F172A"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_input_field"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="12dp"
-                        android:paddingEnd="12dp">
-
+                        android:paddingEnd="12dp"
+                        android:layout_marginBottom="16dp">
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_email_outline"
                             app:tint="#94A3B8" />
-
                         <EditText
                             android:id="@+id/et_email"
                             android:layout_width="match_parent"
@@ -193,31 +182,30 @@
                             android:textSize="15sp" />
                     </LinearLayout>
 
+                    <!-- Password -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
                         android:text="Password"
                         android:textColor="#0F172A"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_input_field"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="12dp"
-                        android:paddingEnd="12dp">
-
+                        android:paddingEnd="12dp"
+                        android:layout_marginBottom="24dp">
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_lock_outline"
                             app:tint="#94A3B8" />
-
                         <EditText
                             android:id="@+id/et_password"
                             android:layout_width="0dp"
@@ -230,7 +218,6 @@
                             android:textColor="#1E293B"
                             android:textColorHint="#94A3B8"
                             android:textSize="15sp" />
-
                         <ImageView
                             android:id="@+id/iv_toggle_password"
                             android:layout_width="24dp"
@@ -238,27 +225,26 @@
                             android:layout_marginStart="8dp"
                             android:padding="2dp"
                             android:src="@drawable/ic_eye_closed"
-                            app:tint="#94A3B8" />
+                            app:tint="#1E293B"
+                            android:clickable="true"
+                            android:focusable="true"/>
                     </LinearLayout>
 
+                    <!-- Submit Button -->
                     <Button
                         android:id="@+id/btn_sign_in"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
-                        android:layout_marginTop="24dp"
                         android:background="@drawable/bg_button_primary"
                         android:text="Sign In"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <!-- Forgot Password intentionally removed for Admins -->
+                        android:textStyle="bold"
+                        android:elevation="4dp" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
-
-            <!-- Create Account removed for Admin Login -->
 
         </LinearLayout>
     </ScrollView>

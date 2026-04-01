@@ -71,6 +71,42 @@ class SignUpActivity : ComponentActivity() {
             finish()
         }
 
+        // Auto-fill and lock School Code if Admin is logged in
+        if (!AdminProfileRepository.schoolCode.isNullOrEmpty()) {
+            etSchoolCode.setText(AdminProfileRepository.schoolCode)
+            etSchoolCode.isFocusable = false
+            etSchoolCode.isClickable = false
+            etSchoolCode.isEnabled = false
+            etSchoolCode.alpha = 0.7f
+        }
+
+        // --- REAL-TIME VALIDATION ---
+        ValidationUtils.attachRealTimeValidation(etEmail, "email") {}
+        ValidationUtils.attachRealTimeValidation(etSchoolCode, "required") { isValid ->
+            if (isValid) {
+                val roll = etRollNo.text.toString().trim()
+                val school = etSchoolCode.text.toString().trim()
+                if (roll.isNotEmpty() && school.isNotEmpty()) {
+                    lastRollChecked = "" // Forces re-check
+                    checkParentExistsRealTime(school, roll, etRollNo, btnCreateAccount)
+                }
+            }
+        }
+        ValidationUtils.attachRealTimeValidation(etRollNo, "roll_no") { isValid ->
+            if (isValid) {
+                val roll = etRollNo.text.toString().trim()
+                val school = etSchoolCode.text.toString().trim()
+                if (roll.isNotEmpty() && school.isNotEmpty()) {
+                    checkParentExistsRealTime(school, roll, etRollNo, btnCreateAccount)
+                }
+            } else {
+                btnCreateAccount.isEnabled = false
+                btnCreateAccount.alpha = 0.5f
+            }
+        }
+        ValidationUtils.attachRealTimeValidation(etPassword, "required") {}
+        ValidationUtils.attachRealTimeValidation(etConfirmPassword, "required") {}
+
         btnCreateAccount.setOnClickListener {
             val email = etEmail?.text?.toString()?.trim() ?: ""
             val schoolCode = etSchoolCode?.text?.toString()?.trim() ?: ""
@@ -80,28 +116,24 @@ class SignUpActivity : ComponentActivity() {
             val confirmPassword = etConfirmPassword?.text?.toString()?.trim() ?: ""
             val selectedRole = "Parent"
 
-            if (schoolCode.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
-                Toast.makeText(this, "Please enter all required details", Toast.LENGTH_SHORT).show()
+            if (schoolCode.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() || rollNoInput.isEmpty()) {
+                Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            if (selectedRole != "Parent" && email.isEmpty()) {
-                Toast.makeText(this, "Please enter email address", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+            if (selectedRole != "Parent") {
+                if (email.isEmpty()) {
+                    Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (!ValidationUtils.isValidEmail(email)) {
+                    Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
             }
 
-            if (selectedRole != "Parent" && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Please enter a valid email address containing '@'", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (selectedRole == "Teacher" && classAssigned.isEmpty()) {
-                Toast.makeText(this, "Please enter your assigned class", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (selectedRole == "Parent" && rollNoInput.isEmpty()) {
-                Toast.makeText(this, "Please enter Roll No", Toast.LENGTH_SHORT).show()
+            if (selectedRole == "Parent" && !ValidationUtils.isValidRollNo(rollNoInput)) {
+                Toast.makeText(this, "Please enter a valid roll number", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
 
@@ -154,5 +186,60 @@ class SignUpActivity : ComponentActivity() {
 
             requestQueue.add(jsonObjectRequest)
         }
+    }
+
+    private val debounceHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var debounceRunnable: Runnable? = null
+    private var lastRollChecked: String = ""
+
+    private fun checkParentExistsRealTime(schoolCode: String, rollNo: String, et: EditText, btn: Button) {
+        debounceRunnable?.let { debounceHandler.removeCallbacks(it) }
+        debounceRunnable = Runnable {
+            executeCheckParentExists(schoolCode, rollNo, et, btn)
+        }
+        debounceHandler.postDelayed(debounceRunnable!!, 800) // 800ms debounce
+    }
+
+    private fun executeCheckParentExists(schoolCode: String, rollNo: String, et: EditText, btn: Button) {
+        val checkKey = "$schoolCode-$rollNo"
+        if (checkKey == lastRollChecked) return
+        
+        val url = "${ApiConfig.BASE_URL}/api/check-parent-exists/$schoolCode/$rollNo"
+        val requestQueue = Volley.newRequestQueue(this)
+        
+        val request = JsonObjectRequest(Request.Method.GET, url, null,
+            { response ->
+                lastRollChecked = checkKey
+                val exists = response.optBoolean("exists", false)
+                val studentExists = response.optBoolean("student_exists", true)
+                val message = response.optString("message", "")
+
+                if (exists) {
+                    btn.isEnabled = false
+                    btn.alpha = 0.5f
+                    showPopup("Account Exists", "account is already created")
+                } else if (!studentExists) {
+                    btn.isEnabled = false
+                    btn.alpha = 0.5f
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                } else {
+                    // Student exists and account is not created -> do not pop any message
+                    btn.isEnabled = true
+                    btn.alpha = 1.0f
+                }
+            },
+            { _ ->
+                // Fallback or error handling
+            }
+        )
+        requestQueue.add(request)
+    }
+
+    private fun showPopup(title: String, message: String) {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+            .show()
     }
 }

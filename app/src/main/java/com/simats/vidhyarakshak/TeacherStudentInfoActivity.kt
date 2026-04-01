@@ -2,10 +2,10 @@ package com.simats.vidhyarakshak
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import com.android.volley.Request
 import com.android.volley.toolbox.JsonArrayRequest
@@ -20,28 +20,35 @@ class TeacherStudentInfoActivity : ComponentActivity() {
 
         loadStudentData()
 
-        // Back Button
         findViewById<ImageView>(R.id.iv_back).setOnClickListener {
             finish()
         }
 
-        // Logout
+        findViewById<ImageView>(R.id.iv_logout).setOnClickListener {
+            LogoutHelper.showLogoutConfirmation(this)
+        }
 
-        // Bottom Navigation
+        findViewById<ImageView>(R.id.iv_edit_student).setOnClickListener {
+            val studentId = intent.getStringExtra("STUDENT_ID") ?: ""
+            if (studentId.isNotEmpty()) {
+                val intent = Intent(this, TeacherEditStudentActivity::class.java)
+                intent.putExtra("STUDENT_ID", studentId)
+                startActivity(intent)
+            }
+        }
+
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         bottomNav.selectedItemId = R.id.nav_students
         
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {
-                    val intent = Intent(this, TeacherDashboardActivity::class.java)
-                    startActivity(intent)
+                    startActivity(Intent(this, TeacherDashboardActivity::class.java))
                     finish()
                     true
                 }
                 R.id.nav_students -> {
-                    val intent = Intent(this, TeacherAllStudentsActivity::class.java)
-                    startActivity(intent)
+                    startActivity(Intent(this, TeacherAllStudentsActivity::class.java))
                     finish()
                     true
                 }
@@ -60,22 +67,24 @@ class TeacherStudentInfoActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadStudentData()
+    }
+
     private fun loadStudentData() {
         val studentId = intent.getStringExtra("STUDENT_ID") ?: return
         val student = StudentRepository.students.find { it.id == studentId } ?: return
 
-        // Populate Basic Info
         findViewById<TextView>(R.id.tv_student_initial).text = student.name.first().toString()
         findViewById<TextView>(R.id.tv_student_name).text = student.name
         findViewById<TextView>(R.id.tv_student_id_label).text = "Roll No: ${student.rollNo}"
         
-        // Populate Personal Details
         findViewById<TextView>(R.id.tv_dob).text = student.dob
         findViewById<TextView>(R.id.tv_gender).text = student.gender
         findViewById<TextView>(R.id.tv_class_section).text = student.className
         findViewById<TextView>(R.id.tv_address).text = student.address
         
-        // Update Risk Tag
         val riskTag = findViewById<TextView>(R.id.tv_risk_tag)
         riskTag.text = when(student.riskLevel) {
             RiskLevel.HIGH -> "HIGH RISK"
@@ -83,31 +92,29 @@ class TeacherStudentInfoActivity : ComponentActivity() {
             RiskLevel.LOW -> "SAFE"
         }
 
-        // Update Risk Tag Background
         val riskBg = when(student.riskLevel) {
             RiskLevel.HIGH -> R.drawable.bg_stat_red_light
             RiskLevel.MEDIUM -> R.drawable.bg_stat_amber
             RiskLevel.LOW -> R.drawable.bg_stat_green_light
         }
-        findViewById<android.view.View>(R.id.tv_risk_tag).parent.let {
-            if (it is android.view.View) it.setBackgroundResource(riskBg)
+        
+        val riskParent = riskTag.parent
+        if (riskParent is View) {
+            riskParent.setBackgroundResource(riskBg)
         }
 
-        // Update Risk Tag Text Color
         val riskColor = when(student.riskLevel) {
             RiskLevel.HIGH -> "#EF4444"
             RiskLevel.MEDIUM -> "#D97706"
             RiskLevel.LOW -> "#16A34A"
         }
-        findViewById<TextView>(R.id.tv_risk_tag).setTextColor(android.graphics.Color.parseColor(riskColor))
+        riskTag.setTextColor(android.graphics.Color.parseColor(riskColor))
 
-        // Populate Guardian Info
         findViewById<TextView>(R.id.tv_guardian_name).text = student.parentName
         findViewById<TextView>(R.id.tv_guardian_relation).text = student.guardianRelation
         findViewById<TextView>(R.id.tv_contact_number).text = student.mobileNumber
 
-        // Populate Counseling & Attendance
-        findViewById<TextView>(R.id.tv_student_attendance).text = "${student.attendance}%"
+        findViewById<TextView>(R.id.tv_student_attendance).text = String.format("%.1f%%", student.attendance)
         findViewById<TextView>(R.id.tv_last_counseling).text = student.lastCounselingDate ?: "None"
         findViewById<TextView>(R.id.tv_follow_up).text = student.followUpStatus ?: "Pending"
 
@@ -117,7 +124,6 @@ class TeacherStudentInfoActivity : ComponentActivity() {
     private fun fetchRiskHistory(studentId: String) {
         val url = "${ApiConfig.BASE_URL}/api/student/$studentId/risk-history"
         val requestQueue = Volley.newRequestQueue(this)
-        
         val llContainer = findViewById<LinearLayout>(R.id.ll_risk_history_container)
 
         val jsonArrayRequest = JsonArrayRequest(
@@ -131,67 +137,67 @@ class TeacherStudentInfoActivity : ComponentActivity() {
                     tvEmpty.setTextColor(android.graphics.Color.parseColor("#64748B"))
                     tvEmpty.setPadding(32, 16, 32, 16)
                     llContainer.addView(tvEmpty)
-                    return@JsonArrayRequest
-                }
+                } else {
+                    for (i in 0 until response.length()) {
+                        try {
+                            val obj = response.getJSONObject(i)
+                            val level = obj.getString("risk_level")
+                            val date = obj.getString("date")
 
-                for (i in 0 until response.length()) {
-                    try {
-                        val obj = response.getJSONObject(i)
-                        val level = obj.getString("risk_level")
-                        val date = obj.getString("date")
-
-                        val historyRow = LinearLayout(this)
-                        historyRow.orientation = LinearLayout.HORIZONTAL
-                        historyRow.layoutParams = LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        ).apply { setMargins(0, 8, 0, 8) }
-                        historyRow.gravity = android.view.Gravity.CENTER_VERTICAL
-
-                        val tvDate = TextView(this)
-                        tvDate.text = date
-                        tvDate.setTextColor(android.graphics.Color.parseColor("#64748B"))
-                        tvDate.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                        tvDate.textSize = 14f
-
-                        val tvLevel = TextView(this)
-                        tvLevel.text = level
-                        tvLevel.textSize = 12f
-                        tvLevel.setTypeface(null, android.graphics.Typeface.BOLD)
-                        tvLevel.setPadding(24, 8, 24, 8)
-                        
-                        when (level.uppercase()) {
-                            "HIGH" -> {
-                                tvLevel.setTextColor(android.graphics.Color.parseColor("#EF4444"))
-                                tvLevel.setBackgroundResource(R.drawable.bg_stat_red_light)
+                            val historyRow = LinearLayout(this).apply {
+                                orientation = LinearLayout.HORIZONTAL
+                                layoutParams = LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.MATCH_PARENT,
+                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                ).apply { setMargins(0, 8, 0, 8) }
+                                gravity = android.view.Gravity.CENTER_VERTICAL
                             }
-                            "MEDIUM" -> {
-                                tvLevel.setTextColor(android.graphics.Color.parseColor("#D97706"))
-                                tvLevel.setBackgroundResource(R.drawable.bg_stat_amber)
+
+                            val tvDate = TextView(this).apply {
+                                text = date
+                                setTextColor(android.graphics.Color.parseColor("#64748B"))
+                                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                                textSize = 14f
                             }
-                            else -> {
-                                tvLevel.setTextColor(android.graphics.Color.parseColor("#16A34A"))
-                                tvLevel.setBackgroundResource(R.drawable.bg_stat_green_light)
+
+                            val tvLevel = TextView(this).apply {
+                                text = level
+                                textSize = 12f
+                                setTypeface(null, android.graphics.Typeface.BOLD)
+                                setPadding(24, 8, 24, 8)
+                                
+                                when (level.uppercase()) {
+                                    "HIGH" -> {
+                                        setTextColor(android.graphics.Color.parseColor("#EF4444"))
+                                        setBackgroundResource(R.drawable.bg_stat_red_light)
+                                    }
+                                    "MEDIUM" -> {
+                                        setTextColor(android.graphics.Color.parseColor("#D97706"))
+                                        setBackgroundResource(R.drawable.bg_stat_amber)
+                                    }
+                                    else -> {
+                                        setTextColor(android.graphics.Color.parseColor("#16A34A"))
+                                        setBackgroundResource(R.drawable.bg_stat_green_light)
+                                    }
+                                }
                             }
+
+                            historyRow.addView(tvDate)
+                            historyRow.addView(tvLevel)
+                            llContainer.addView(historyRow)
+                            
+                            if (i < response.length() - 1) {
+                                val divider = View(this).apply {
+                                    layoutParams = LinearLayout.LayoutParams(
+                                        LinearLayout.LayoutParams.MATCH_PARENT, 2
+                                    ).apply { setMargins(0, 16, 0, 16) }
+                                    setBackgroundColor(android.graphics.Color.parseColor("#F1F5F9"))
+                                }
+                                llContainer.addView(divider)
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
-
-                        historyRow.addView(tvDate)
-                        historyRow.addView(tvLevel)
-
-                        llContainer.addView(historyRow)
-                        
-                        // Add divider if not last
-                        if (i < response.length() - 1) {
-                            val divider = android.view.View(this)
-                            divider.layoutParams = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.MATCH_PARENT, 2
-                            ).apply { setMargins(0, 16, 0, 16) }
-                            divider.setBackgroundColor(android.graphics.Color.parseColor("#F1F5F9"))
-                            llContainer.addView(divider)
-                        }
-
-                    } catch (e: Exception) {
-                        e.printStackTrace()
                     }
                 }
             },

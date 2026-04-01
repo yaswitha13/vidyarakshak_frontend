@@ -67,15 +67,13 @@ class ParentCounselingActivity : AppCompatActivity() {
         val container = findViewById<LinearLayout>(R.id.ll_counseling_records_container)
         container.removeAllViews()
 
-        val schoolCode = ParentSession.currentSchoolCode
-        val rollNo = ParentSession.currentRollNo
-
-        if (schoolCode.isBlank() || rollNo.isBlank()) {
-            container.addView(createEmptyStateTextView("Student information not found."))
+        val studentId = ParentSession.studentId
+        if (studentId.isEmpty()) {
+            container.addView(createEmptyStateTextView("Session error: Student ID not found."))
             return
         }
 
-        val url = "${ApiConfig.BASE_URL}/get-counseling?roll_no=$rollNo&school_code=$schoolCode"
+        val url = "${ApiConfig.BASE_URL}/get-counseling?student_id=$studentId"
         val requestQueue = Volley.newRequestQueue(this)
 
         val request = JsonArrayRequest(
@@ -103,10 +101,20 @@ class ParentCounselingActivity : AppCompatActivity() {
                 // Show banner if follow up exists
                 val cvBanner = findViewById<androidx.cardview.widget.CardView>(R.id.cv_counseling_date_banner)
                 val tvBannerDate = findViewById<TextView>(R.id.tv_counseling_next_date_banner)
+                val tvBannerStatus = findViewById<TextView>(R.id.tv_counseling_banner_status) // Assuming this exists or I'll add it
                 
                 if (latestFollowup.isNotEmpty()) {
                     cvBanner.visibility = View.VISIBLE
                     tvBannerDate.text = latestFollowup
+                    
+                    val status = getCounselingStatus(latestFollowup)
+                    tvBannerStatus?.text = status.first
+                    tvBannerStatus?.setTextColor(android.graphics.Color.parseColor(status.second))
+                    
+                    // Update banner background tint if possible
+                    try {
+                        cvBanner.setCardBackgroundColor(android.graphics.Color.parseColor(status.third))
+                    } catch (e: Exception) {}
                 } else {
                     cvBanner.visibility = View.GONE
                 }
@@ -120,11 +128,69 @@ class ParentCounselingActivity : AppCompatActivity() {
 
     private fun createEmptyStateTextView(message: String): TextView {
         return TextView(this).apply {
-            text = message
+            text = "No counseling records available"
+            if (message != "No counseling records available") text = message
             setTextColor(android.graphics.Color.parseColor("#94A3B8"))
-            textSize = 14f
+            textSize = 15f
+            setLineSpacing(4f, 1.2f)
             gravity = android.view.Gravity.CENTER
-            setPadding(0, (24 * resources.displayMetrics.density).toInt(), 0, (24 * resources.displayMetrics.density).toInt())
+            setPadding(0, (60 * resources.displayMetrics.density).toInt(), 0, (60 * resources.displayMetrics.density).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    private fun getCounselingStatus(dateStr: String): Triple<String, String, String> {
+        if (dateStr.isEmpty() || dateStr == "null" || dateStr == "None" || dateStr == "Pending") {
+            return Triple("Date not available", "#64748B", "#F1F5F9")
+        }
+        
+        return try {
+            val calendar = java.util.Calendar.getInstance()
+            val today = java.util.Calendar.getInstance()
+            today.set(java.util.Calendar.HOUR_OF_DAY, 0)
+            today.set(java.util.Calendar.MINUTE, 0)
+            today.set(java.util.Calendar.SECOND, 0)
+            today.set(java.util.Calendar.MILLISECOND, 0)
+            
+            var parsed = false
+            
+            // Try dd/MM/yyyy
+            if (dateStr.contains("/")) {
+                val parts = dateStr.split("/")
+                if (parts.size == 3) {
+                    calendar.set(parts[2].toInt(), parts[1].toInt() - 1, parts[0].toInt(), 0, 0, 0)
+                    parsed = true
+                }
+            } 
+            // Try yyyy-MM-dd
+            else if (dateStr.contains("-")) {
+                val parts = dateStr.split("-")
+                if (parts.size == 3) {
+                    if (parts[0].length == 4) { // yyyy-mm-dd
+                        calendar.set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt(), 0, 0, 0)
+                    } else if (parts[2].length == 4) { // dd-mm-yyyy
+                        calendar.set(parts[2].toInt(), parts[1].toInt() - 1, parts[0].toInt(), 0, 0, 0)
+                    }
+                    parsed = true
+                }
+            }
+            
+            if (!parsed) return Triple("Date not available", "#64748B", "#F1F5F9")
+            
+            calendar.set(java.util.Calendar.MILLISECOND, 0)
+            val sessionMillis = calendar.timeInMillis
+            val todayMillis = today.timeInMillis
+            
+            when {
+                sessionMillis < todayMillis -> Triple("Completed", "#16A34A", "#F0FDF4") // Green
+                sessionMillis == todayMillis -> Triple("Today", "#2563EB", "#EFF6FF") // Blue/Orange
+                else -> Triple("Upcoming", "#2563EB", "#EFF6FF") // Blue for Future
+            }
+        } catch (e: Exception) {
+            Triple("Date not available", "#64748B", "#F1F5F9")
         }
     }
 
@@ -142,28 +208,36 @@ class ParentCounselingActivity : AppCompatActivity() {
         val counselingType = r.optString("counseling_type", "General")
         val notes = r.optString("notes", "")
         val actionPlan = r.optString("action_plan", "No action specified")
-        val progressStatus = r.optString("progress_status", "Stable")
-        val followUp = r.optString("followup_date", "None")
-
-        val color = when (progressStatus.lowercase()) {
-            "critical", "declining" -> "#EF4444" // Red
-            "stable" -> "#F59E0B" // Orange
-            else -> "#22C55E" // Green
+        
+        // Update Status Badge
+        val counselingStatus = r.optString("counseling_status", "Upcoming")
+        val tvStatus = cardView.findViewById<TextView>(R.id.tv_history_status)
+        if (tvStatus != null) {
+            tvStatus.text = counselingStatus.uppercase()
+            if (counselingStatus.equals("Completed", ignoreCase = true)) {
+                tvStatus.setTextColor(android.graphics.Color.parseColor("#10B981")) // Green
+                tvStatus.setBackgroundResource(R.drawable.bg_pill_green_light)
+            } else {
+                tvStatus.setTextColor(android.graphics.Color.parseColor("#3B82F6")) // Blue
+                tvStatus.setBackgroundResource(R.drawable.bg_pill_blue_light)
+            }
         }
 
+        // Hierarchy and Fields
+        val tvTypeTag = cardView.findViewById<TextView>(R.id.tv_history_type_tag)
+        tvTypeTag.text = counselingType.uppercase()
+        
+        val tvTitle = cardView.findViewById<TextView>(R.id.tv_history_type)
+        tvTitle.text = counselingType
+        
         cardView.findViewById<TextView>(R.id.tv_history_date).text = sessionDate
         cardView.findViewById<TextView>(R.id.tv_history_counselor).text = "By: $counselorName"
-        
-        val tvType = cardView.findViewById<TextView>(R.id.tv_history_type)
-        tvType.text = counselingType
-        tvType.setTextColor(android.graphics.Color.parseColor(color))
-        
-        cardView.findViewById<TextView>(R.id.tv_history_notes).text = notes
-        cardView.findViewById<TextView>(R.id.tv_history_action).text = "Action: $actionPlan"
+        cardView.findViewById<TextView>(R.id.tv_history_notes).text = if(notes.isNotBlank()) notes else "No specific notes recorded."
+        cardView.findViewById<TextView>(R.id.tv_history_action).text = if(actionPlan.isNotBlank() && actionPlan != "null") actionPlan else "Regular monitoring recommended."
 
         cardView.setOnClickListener {
             showHistoryDetailsDialog(
-                sessionDate, counselorName, counselingType, notes, actionPlan, followUp, progressStatus
+                sessionDate, counselorName, counselingType, notes, actionPlan, "None", "Stable"
             )
         }
         return cardView

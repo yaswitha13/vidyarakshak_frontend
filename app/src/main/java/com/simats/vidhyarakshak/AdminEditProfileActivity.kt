@@ -46,15 +46,31 @@ class AdminEditProfileActivity : ComponentActivity() {
             finish()
         }
 
+        // ── Real-time validation ──────────────────────────────────────────────
+        ValidationUtils.attachRealTimeValidation(etName, "name") { /* Optional UI update logic */ }
+        ValidationUtils.attachRealTimeValidation(etPhone, "phone") { /* Optional UI update logic */ }
+        
         // ── Save Changes: persist editable fields, ignore email ───────────────
         findViewById<LinearLayout>(R.id.btn_save).setOnClickListener {
+            val nameText = etName.text.toString().trim()
             val phoneText = etPhone.text.toString().trim()
-            if (!phoneText.matches(Regex("^[6-9]\\d{9}$"))) {
-                Toast.makeText(this, "The phone number should consist of 10 digits and start from 6 to 9.", Toast.LENGTH_LONG).show()
+
+            if (nameText.isEmpty() || phoneText.isEmpty() || etSchool.text.isEmpty() || etState.text.isEmpty()) {
+                Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            AdminProfileRepository.name   = etName.text.toString().trim()
+            if (!ValidationUtils.isValidName(nameText)) {
+                Toast.makeText(this, "Please enter a valid name", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            if (!ValidationUtils.isValidPhoneNumber(phoneText)) {
+                Toast.makeText(this, "Please enter a valid 10-digit phone number", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            AdminProfileRepository.name   = nameText
             AdminProfileRepository.phone  = phoneText
             AdminProfileRepository.school = etSchool.text.toString().trim()
             AdminProfileRepository.state  = etState.text.toString().trim()

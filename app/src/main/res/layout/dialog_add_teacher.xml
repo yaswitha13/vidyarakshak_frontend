@@ -165,23 +165,59 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Set Password"
+                android:text="School Code (Locked)"
                 android:textColor="#475569"
                 android:textSize="14sp"
                 android:layout_marginBottom="4dp"/>
             <EditText
-                android:id="@+id/et_teacher_password"
+                android:id="@+id/et_teacher_school_code"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:inputType="textPassword"
                 android:background="@drawable/bg_input_rounded"
+                android:backgroundTint="#F1F5F9"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="#1E293B"
+                android:textColor="#64748B"
                 android:textSize="14sp"
-                android:hint="Strong password required"
-                android:textColorHint="#94A3B8"
-                android:layout_marginBottom="24dp"/>
+                android:focusable="false"
+                android:clickable="false"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Set Password"
+                android:textColor="#475569"
+                android:textSize="14sp"
+                android:layout_marginBottom="4dp"/>
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp">
+                
+                <EditText
+                    android:id="@+id/et_teacher_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:inputType="textPassword"
+                    android:background="@drawable/bg_input_rounded"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="48dp"
+                    android:textColor="#1E293B"
+                    android:textSize="14sp"
+                    android:hint="Strong password required"
+                    android:textColorHint="#94A3B8" />
+
+                <ImageView
+                    android:id="@+id/iv_toggle_password"
+                    android:layout_width="48dp"
+                    android:layout_height="50dp"
+                    android:layout_alignParentEnd="true"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_eye_closed"
+                    android:clickable="true"
+                    android:focusable="true"/>
+            </RelativeLayout>
 
             <LinearLayout
                 android:id="@+id/btn_register_teacher"

@@ -39,6 +39,10 @@ class ResetPasswordActivity : ComponentActivity() {
                     Toast.makeText(this, "Please enter a valid email address containing '@'", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
+
+                // Add loading state
+                sendOtpButton.isEnabled = false
+                sendOtpButton.text = "Sending OTP..."
                 
                 val url = "${ApiConfig.BASE_URL}/api/forgot-password"
 
@@ -50,6 +54,8 @@ class ResetPasswordActivity : ComponentActivity() {
                 val jsonObjectRequest = JsonObjectRequest(
                     Request.Method.POST, url, jsonBody,
                     { response ->
+                        sendOtpButton.isEnabled = true
+                        sendOtpButton.text = "Send OTP"
                         Toast.makeText(this, response.optString("message", "OTP sent successfully"), Toast.LENGTH_SHORT).show()
                         val verificationIntent = Intent(this, VerifyOtpActivity::class.java)
                         verificationIntent.putExtra("USER_EMAIL", email)
@@ -57,6 +63,8 @@ class ResetPasswordActivity : ComponentActivity() {
                         startActivity(verificationIntent)
                     },
                     { error ->
+                        sendOtpButton.isEnabled = true
+                        sendOtpButton.text = "Send OTP"
                         var message = "Error generating OTP"
                         if (error.networkResponse != null && error.networkResponse.data != null) {
                             try {
