@@ -80,8 +80,9 @@ class AdminLoginActivity : ComponentActivity() {
 
                     // Fetch profile from backend before transitioning
                     AdminProfileRepository.fetchProfile(this, email) { success ->
-                        val intent = Intent(this, AdminDashboardActivity::class.java)
-                        startActivity(intent)
+                        val premiumIntent = Intent(this, PremiumSubscriptionActivity::class.java)
+                        premiumIntent.putExtra("USER_ROLE", "Admin")
+                        startActivity(premiumIntent)
                         finish()
                     }
                 },

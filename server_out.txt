@@ -1,0 +1,448 @@
+﻿python : Traceback (most 
+recent call last):
+At line:1 char:1
++ python backend/app.py 
+2>&1 | Out-File -FilePath 
+server_out.txt -Encod ...
++ 
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: (T  
+  raceback (most recent   
+  call last)::String)     
+[], RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\pymysql\connections.py"
+, line 661, in connect
+    sock = 
+socket.create_connection(
+           
+^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\socket.py",
+ line 851, in 
+create_connection
+    raise exceptions[0]
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\socket.py",
+ line 836, in 
+create_connection
+    sock.connect(sa)
+ConnectionRefusedError: 
+[WinError 10061] No 
+connection could be made 
+because the target 
+machine actively refused 
+it
+
+During handling of the 
+above exception, another 
+exception occurred:
+
+Traceback (most recent 
+call last):
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 143, in __init__
+    
+self._dbapi_connection = 
+engine.raw_connection()
+                          
+   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 3317, in 
+raw_connection
+    return 
+self.pool.connect()
+           
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 448, in connect
+    return _ConnectionFair
+y._checkout(self)
+           ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 1272, in _checkout
+    fairy = _ConnectionRec
+ord.checkout(pool)
+            ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\impl.py
+", line 177, in _do_get
+    with 
+util.safe_reraise():
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\util\langhel
+pers.py", line 121, in 
+__exit__
+    raise exc_value.with_t
+raceback(exc_tb)
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\impl.py
+", line 175, in _do_get
+    return 
+self._create_connection()
+           
+^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 389, in 
+_create_connection
+    return 
+_ConnectionRecord(self)
+           
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 674, in __init__
+    self.__connect()
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 900, in __connect
+    with 
+util.safe_reraise():
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\util\langhel
+pers.py", line 121, in 
+__exit__
+    raise exc_value.with_t
+raceback(exc_tb)
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 896, in __connect
+    self.dbapi_connection 
+= connection = 
+pool._invoke_creator(self)
+                          
+               
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\creat
+e.py", line 667, in 
+connect
+    return dialect.connect
+(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\defau
+lt.py", line 630, in 
+connect
+    return self.loaded_dba
+pi.connect(*cargs, 
+**cparams)  # type: 
+ignore[no-any-return]  # 
+NOQA: E501
+           ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\pymysql\connections.py"
+, line 365, in __init__
+    self.connect()
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\pymysql\connections.py"
+, line 723, in connect
+    raise exc
+pymysql.err.OperationalErr
+or: (2003, "Can't connect 
+to MySQL server on 
+'127.0.0.1' ([WinError 
+10061] No connection 
+could be made because the 
+target machine actively 
+refused it)")
+
+The above exception was 
+the direct cause of the 
+following exception:
+
+Traceback (most recent 
+call last):
+  File "C:\Users\mdpra\Vid
+hyaRakshak\backend\app.py"
+, line 226, in <module>
+    db.create_all()
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\flask_sqlalchemy\extens
+ion.py", line 900, in 
+create_all
+    self._call_for_binds(b
+ind_key, "create_all")
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\flask_sqlalchemy\extens
+ion.py", line 881, in 
+_call_for_binds
+    getattr(metadata, 
+op_name)(bind=engine)
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\sql\schema.p
+y", line 5928, in 
+create_all
+    bind._run_ddl_visitor(
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 3267, in 
+_run_ddl_visitor
+    with self.begin() as 
+conn:
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\contextlib.
+py", line 137, in 
+__enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 3257, in begin
+    with self.connect() 
+as conn:
+         ^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 3293, in connect
+    return 
+self._connection_cls(self)
+           
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 145, in __init__
+    Connection._handle_dba
+pi_exception_noconnection(
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 2448, in _handle
+_dbapi_exception_noconnect
+ion
+    raise sqlalchemy_excep
+tion.with_traceback(exc_in
+fo[2]) from e
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 143, in __init__
+    
+self._dbapi_connection = 
+engine.raw_connection()
+                          
+   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\base.
+py", line 3317, in 
+raw_connection
+    return 
+self.pool.connect()
+           
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 448, in connect
+    return _ConnectionFair
+y._checkout(self)
+           ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 1272, in _checkout
+    fairy = _ConnectionRec
+ord.checkout(pool)
+            ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 712, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\impl.py
+", line 177, in _do_get
+    with 
+util.safe_reraise():
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\util\langhel
+pers.py", line 121, in 
+__exit__
+    raise exc_value.with_t
+raceback(exc_tb)
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\impl.py
+", line 175, in _do_get
+    return 
+self._create_connection()
+           
+^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 389, in 
+_create_connection
+    return 
+_ConnectionRecord(self)
+           
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 674, in __init__
+    self.__connect()
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 900, in __connect
+    with 
+util.safe_reraise():
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\util\langhel
+pers.py", line 121, in 
+__exit__
+    raise exc_value.with_t
+raceback(exc_tb)
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\pool\base.py
+", line 896, in __connect
+    self.dbapi_connection 
+= connection = 
+pool._invoke_creator(self)
+                          
+               
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\creat
+e.py", line 667, in 
+connect
+    return dialect.connect
+(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\sqlalchemy\engine\defau
+lt.py", line 630, in 
+connect
+    return self.loaded_dba
+pi.connect(*cargs, 
+**cparams)  # type: 
+ignore[no-any-return]  # 
+NOQA: E501
+           ^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\pymysql\connections.py"
+, line 365, in __init__
+    self.connect()
+  File "C:\Users\mdpra\App
+Data\Local\Programs\Python
+\Python311\Lib\site-packag
+es\pymysql\connections.py"
+, line 723, in connect
+    raise exc
+sqlalchemy.exc.Operational
+Error: (pymysql.err.Operat
+ionalError) (2003, "Can't 
+connect to MySQL server 
+on '127.0.0.1' ([WinError 
+10061] No connection 
+could be made because the 
+target machine actively 
+refused it)")
+(Background on this error 
+at: https://sqlalche.me/e/
+20/e3q8)

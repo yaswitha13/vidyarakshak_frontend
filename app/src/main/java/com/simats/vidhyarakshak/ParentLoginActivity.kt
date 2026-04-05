@@ -79,10 +79,11 @@ class ParentLoginActivity : ComponentActivity() {
                         ParentSession.currentSchoolCode = studentData.optString("school_code", "")
                         
                         android.util.Log.d("ParentLogin", "Login Match: Student ID ${ParentSession.studentId}, Roll: ${ParentSession.currentRollNo}")
-                        
+
                         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-                        val intent = Intent(this, ParentDashboardActivity::class.java)
-                        startActivity(intent)
+                        val premiumIntent = Intent(this, PremiumSubscriptionActivity::class.java)
+                        premiumIntent.putExtra("USER_ROLE", "Parent")
+                        startActivity(premiumIntent)
                         finish()
                     } else {
                         Toast.makeText(this, "Student data not found in response", Toast.LENGTH_SHORT).show()

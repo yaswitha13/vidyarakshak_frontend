@@ -229,5 +229,10 @@
             android:exported="true"
             android:theme="@style/Theme.VidhyaRakshak">
         </activity>
+        <activity
+            android:name=".PremiumSubscriptionActivity"
+            android:exported="true"
+            android:theme="@style/Theme.VidhyaRakshak">
+        </activity>
     </application>
 </manifest>

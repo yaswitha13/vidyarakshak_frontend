@@ -86,8 +86,9 @@ class TeacherLoginActivity : ComponentActivity() {
                     TeacherSession.teacherEmail = email
                     TeacherSession.currentSchoolCode = schoolCode
 
-                    val intent = Intent(this, TeacherDashboardActivity::class.java)
-                    startActivity(intent)
+                    val premiumIntent = Intent(this, PremiumSubscriptionActivity::class.java)
+                    premiumIntent.putExtra("USER_ROLE", "Teacher")
+                    startActivity(premiumIntent)
                     finish()
                 },
                 { error ->
