@@ -42,14 +42,27 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
         val spClass = findViewById<Spinner>(R.id.sp_class)
         val spGender = findViewById<Spinner>(R.id.sp_gender)
 
+        val tvIncomeError = findViewById<android.widget.TextView>(R.id.tv_income_error)
+        val tvDistanceError = findViewById<android.widget.TextView>(R.id.tv_distance_error)
+
         // --- REAL-TIME VALIDATION ---
         ValidationUtils.attachRealTimeValidation(etFullName, "name") {}
         ValidationUtils.attachRealTimeValidation(etGuardianName, "name") {}
         ValidationUtils.attachRealTimeValidation(etParentPhone, "phone") {}
         ValidationUtils.attachRealTimeValidation(etParentEmail, "email") {}
         ValidationUtils.attachRealTimeValidation(etDob, "required") {}
-        ValidationUtils.attachRealTimeValidation(etIncome, "required") {}
-        ValidationUtils.attachRealTimeValidation(etDistance, "required") {}
+        ValidationUtils.attachRealTimeValidation(etIncome, "income") { isValid ->
+            if (isValid) {
+                tvIncomeError.visibility = View.GONE
+            } else {
+                val input = etIncome.text.toString().trim()
+                tvIncomeError.text = if (input.isEmpty()) "Annual income is required" else "Enter valid annual income"
+                tvIncomeError.visibility = View.VISIBLE
+            }
+        }
+        ValidationUtils.attachRealTimeValidation(etDistance, "distance") { isValid ->
+            tvDistanceError.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
         ValidationUtils.attachRealTimeValidation(etAddress, "required") {}
 
         findViewById<Button>(R.id.btn_add_student).setOnClickListener {
@@ -68,7 +81,7 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
             if (name.isEmpty() || selectedClass.isEmpty() || selectedClass.contains("Select") ||
                 dob.isEmpty() || gender.isEmpty() || gender.contains("Select") ||
                 guardianName.isEmpty() || parentPhone.isEmpty() || 
-                address.isEmpty() || income.isEmpty() || distance.isEmpty()) {
+                address.isEmpty()) {
                 Toast.makeText(this, "Please fill all required fields", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -80,6 +93,19 @@ class TeacherAddStudentActivity : androidx.appcompat.app.AppCompatActivity() {
 
             if (!ValidationUtils.isValidName(guardianName)) {
                 Toast.makeText(this, "Please enter a valid guardian name", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            if (!ValidationUtils.isValidAnnualIncome(income)) {
+                tvIncomeError.text = if (income.isEmpty()) "Annual income is required" else "Enter valid annual income"
+                tvIncomeError.visibility = View.VISIBLE
+                etIncome.requestFocus()
+                return@setOnClickListener
+            }
+
+            if (!ValidationUtils.isValidDistance(distance)) {
+                tvDistanceError.visibility = View.VISIBLE
+                etDistance.requestFocus()
                 return@setOnClickListener
             }
 

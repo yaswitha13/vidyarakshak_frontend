@@ -57,7 +57,16 @@
                 android:textSize="14sp"
                 android:hint="e.g. TCH1001"
                 android:textColorHint="#94A3B8"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="4dp"/>
+            <TextView
+                android:id="@+id/tv_error_teacher_id"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter valid teacher ID"
+                android:textColor="#EF4444"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -77,7 +86,16 @@
                 android:textSize="14sp"
                 android:hint="e.g. Mr. John Doe"
                 android:textColorHint="#94A3B8"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="4dp"/>
+            <TextView
+                android:id="@+id/tv_error_teacher_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter valid teacher name"
+                android:textColor="#EF4444"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -97,7 +115,16 @@
                 android:textSize="14sp"
                 android:hint="e.g. Mathematics"
                 android:textColorHint="#94A3B8"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="4dp"/>
+             <TextView
+                android:id="@+id/tv_error_teacher_subject"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter valid subject"
+                android:textColor="#EF4444"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -117,7 +144,16 @@
                 android:textSize="14sp"
                 android:hint="e.g. 8th A"
                 android:textColorHint="#94A3B8"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="4dp"/>
+            <TextView
+                android:id="@+id/tv_error_teacher_class"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter valid assigned class"
+                android:textColor="#EF4444"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
                 android:id="@+id/tv_email_label"
@@ -139,7 +175,16 @@
                 android:textSize="14sp"
                 android:hint="e.g. john.doe@school.edu"
                 android:textColorHint="#94A3B8"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="4dp"/>
+            <TextView
+                android:id="@+id/tv_error_teacher_email"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter valid email address"
+                android:textColor="#EF4444"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -158,9 +203,18 @@
                 android:paddingEnd="16dp"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
-                android:hint="e.g. +91 98765 43210"
+                android:hint="10-digit phone number"
                 android:textColorHint="#94A3B8"
-                android:layout_marginBottom="16dp"/>
+                android:layout_marginBottom="4dp"/>
+            <TextView
+                android:id="@+id/tv_error_teacher_phone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Phone number must start with 6, 7, 8, or 9"
+                android:textColor="#EF4444"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
                 android:layout_width="wrap_content"

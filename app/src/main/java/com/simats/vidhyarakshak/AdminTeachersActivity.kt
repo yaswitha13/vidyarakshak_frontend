@@ -299,6 +299,33 @@ class AdminTeachersActivity : ComponentActivity() {
             etPassword.setSelection(etPassword.text.length)
         }
 
+        val tvErrorId = dialog.findViewById<TextView>(R.id.tv_error_teacher_id)
+        val tvErrorName = dialog.findViewById<TextView>(R.id.tv_error_teacher_name)
+        val tvErrorSubject = dialog.findViewById<TextView>(R.id.tv_error_teacher_subject)
+        val tvErrorClass = dialog.findViewById<TextView>(R.id.tv_error_teacher_class)
+        val tvErrorEmail = dialog.findViewById<TextView>(R.id.tv_error_teacher_email)
+        val tvErrorPhone = dialog.findViewById<TextView>(R.id.tv_error_teacher_phone)
+
+        // Real-time validation
+        ValidationUtils.attachRealTimeValidation(etTeacherId, "teacher_id") { isValid ->
+            tvErrorId.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
+        ValidationUtils.attachRealTimeValidation(etName, "name") { isValid ->
+            tvErrorName.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
+        ValidationUtils.attachRealTimeValidation(etSubject, "subject") { isValid ->
+            tvErrorSubject.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
+        ValidationUtils.attachRealTimeValidation(etClass, "required") { isValid ->
+            tvErrorClass.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
+        ValidationUtils.attachRealTimeValidation(etEmail, "email") { isValid ->
+            tvErrorEmail.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
+        ValidationUtils.attachRealTimeValidation(etPhone, "phone") { isValid ->
+            tvErrorPhone.visibility = if (isValid) View.GONE else View.VISIBLE
+        }
+
         dialog.findViewById<ImageView>(R.id.iv_close_dialog).setOnClickListener {
             dialog.dismiss()
         }
@@ -312,56 +339,60 @@ class AdminTeachersActivity : ComponentActivity() {
             val email   = etEmail.text.toString().trim()
             val password = etPassword.text.toString().trim()
             
-            if (name.isNotEmpty() && subject.isNotEmpty() && cls.isNotEmpty() && phone.isNotEmpty() && teacherId.isNotEmpty() && email.isNotEmpty() && password.isNotEmpty()) {
-                
-                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    Toast.makeText(this, "Please enter a valid email address containing '@'", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
+            // Reset visibilities for button click check
+            tvErrorId.visibility = if (ValidationUtils.isValidTeacherId(teacherId)) View.GONE else View.VISIBLE
+            tvErrorName.visibility = if (ValidationUtils.isValidName(name)) View.GONE else View.VISIBLE
+            tvErrorSubject.visibility = if (ValidationUtils.isValidSubject(subject)) View.GONE else View.VISIBLE
+            tvErrorClass.visibility = if (cls.isNotEmpty()) View.GONE else View.VISIBLE
+            tvErrorEmail.visibility = if (ValidationUtils.isValidEmail(email)) View.GONE else View.VISIBLE
+            tvErrorPhone.visibility = if (ValidationUtils.isValidPhoneNumber(phone)) View.GONE else View.VISIBLE
 
-                if (!phone.matches(Regex("^[6-9]\\d{9}$"))) {
-                    Toast.makeText(this, "The phone number should consist of 10 digits and start from 6 to 9.", Toast.LENGTH_LONG).show()
-                    return@setOnClickListener
-                }
-
-                val passwordPattern = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!_]).{8,}$"
-                if (!password.matches(Regex(passwordPattern))) {
-                    Toast.makeText(this, "Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.", Toast.LENGTH_LONG).show()
-                    return@setOnClickListener
-                }
-
-                val url = "${ApiConfig.BASE_URL}/add-teacher"
-                val jsonBody = JSONObject().apply {
-                    put("teacher_id", teacherId)
-                    put("name", name)
-                    put("email", email)
-                    put("subject", subject)
-                    put("phone", phone)
-                    put("class_assigned", cls)
-                    put("password", password)
-                    put("school_code", AdminProfileRepository.schoolCode) // Dynamically use Admin's context
-                }
-                val requestQueue = Volley.newRequestQueue(this)
-                val request = JsonObjectRequest(Request.Method.POST, url, jsonBody,
-                    { _ ->
-                        updateUi()
-                        dialog.dismiss()
-                        Toast.makeText(this, "Teacher successfully created!", Toast.LENGTH_SHORT).show()
-                    },
-                    { error ->
-                        val code = error.networkResponse?.statusCode ?: "Network Error"
-                        val data = error.networkResponse?.data?.let { String(it) } ?: error.message
-                        if (code == 400 && data != null && data.contains("already exist", ignoreCase = true)) {
-                            Toast.makeText(this, "Email already exist", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(this, "Failed ($code): $data", Toast.LENGTH_LONG).show()
-                        }
-                    }
-                )
-                requestQueue.add(request)
-            } else {
-                Toast.makeText(this, "Please fill all required fields", Toast.LENGTH_SHORT).show()
+            if (tvErrorId.visibility == View.VISIBLE || tvErrorName.visibility == View.VISIBLE || 
+                tvErrorSubject.visibility == View.VISIBLE || tvErrorClass.visibility == View.VISIBLE ||
+                tvErrorEmail.visibility == View.VISIBLE || tvErrorPhone.visibility == View.VISIBLE) {
+                return@setOnClickListener
             }
+
+            if (password.isEmpty()) {
+                Toast.makeText(this, "Password is required", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val passwordPattern = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!_]).{8,}$"
+            if (!password.matches(Regex(passwordPattern))) {
+                Toast.makeText(this, "Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
+            val url = "${ApiConfig.BASE_URL}/add-teacher"
+            val jsonBody = JSONObject().apply {
+                put("teacher_id", teacherId)
+                put("name", name)
+                put("email", email)
+                put("subject", subject)
+                put("phone", phone)
+                put("class_assigned", cls)
+                put("password", password)
+                put("school_code", AdminProfileRepository.schoolCode)
+            }
+            val requestQueue = Volley.newRequestQueue(this)
+            val request = JsonObjectRequest(Request.Method.POST, url, jsonBody,
+                { _ ->
+                    updateUi()
+                    dialog.dismiss()
+                    Toast.makeText(this, "Teacher successfully created!", Toast.LENGTH_SHORT).show()
+                },
+                { error ->
+                    val code = error.networkResponse?.statusCode ?: "Network Error"
+                    val data = error.networkResponse?.data?.let { String(it) } ?: error.message
+                    if (code == 400 && data != null && data.contains("already exist", ignoreCase = true)) {
+                        Toast.makeText(this, "Email already exist", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, "Failed ($code): $data", Toast.LENGTH_LONG).show()
+                    }
+                }
+            )
+            requestQueue.add(request)
         }
 
         dialog.show()

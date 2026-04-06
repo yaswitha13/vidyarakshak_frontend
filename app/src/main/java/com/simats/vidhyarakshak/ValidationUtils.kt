@@ -31,6 +31,27 @@ object ValidationUtils {
         return name.isNotEmpty() && pattern.matches(name)
     }
 
+    fun isValidAnnualIncome(income: String): Boolean {
+        if (income.isEmpty()) return false
+        val clean = income.replace(",", "")
+        return clean.toDoubleOrNull() != null && clean.toDouble() >= 0
+    }
+
+    fun isValidDistance(distance: String): Boolean {
+        if (distance.isEmpty()) return false
+        return distance.toDoubleOrNull() != null && distance.toDouble() >= 0
+    }
+
+    fun isValidTeacherId(id: String): Boolean {
+        val pattern = Regex("^[a-zA-Z0-9]+$")
+        return id.isNotEmpty() && pattern.matches(id)
+    }
+
+    fun isValidSubject(subj: String): Boolean {
+        val pattern = Regex("^[a-zA-Z\\s]+$")
+        return subj.isNotEmpty() && pattern.matches(subj)
+    }
+
     fun attachRealTimeValidation(editText: EditText, validationType: String, onValidationResult: (Boolean) -> Unit) {
         editText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -38,16 +59,18 @@ object ValidationUtils {
             override fun afterTextChanged(s: Editable?) {
                 val input = s?.toString()?.trim() ?: ""
                 val isValid = when (validationType) {
-                    "email" -> isValidEmail(input)
+                    "email" -> if (input.isEmpty()) true else isValidEmail(input)
                     "phone" -> isValidPhoneNumber(input)
                     "username" -> isValidUsername(input)
                     "roll_no" -> isValidRollNo(input)
                     "name" -> isValidName(input)
+                    "income" -> isValidAnnualIncome(input)
+                    "distance" -> isValidDistance(input)
+                    "teacher_id" -> isValidTeacherId(input)
+                    "subject" -> isValidSubject(input)
                     "required" -> input.isNotEmpty()
                     else -> true
                 }
-                
-                editText.setBackgroundResource(R.drawable.bg_input_default)
                 
                 onValidationResult(isValid)
             }

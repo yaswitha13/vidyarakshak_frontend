@@ -45,6 +45,27 @@ class TeacherEditStudentActivity : AppCompatActivity() {
         }
 
         setupBottomNavigation()
+        attachValidations()
+    }
+
+    private fun attachValidations() {
+        val etFullName = findViewById<EditText>(R.id.et_full_name)
+        val etDob = findViewById<EditText>(R.id.et_dob)
+        val etGuardianName = findViewById<EditText>(R.id.et_guardian_name)
+        val etParentPhone = findViewById<EditText>(R.id.et_parent_phone)
+        val etParentEmail = findViewById<EditText>(R.id.et_parent_email)
+        val etIncome = findViewById<EditText>(R.id.et_income)
+        val etDistance = findViewById<EditText>(R.id.et_distance)
+        val etAddress = findViewById<EditText>(R.id.et_address)
+
+        ValidationUtils.attachRealTimeValidation(etFullName, "name") {}
+        ValidationUtils.attachRealTimeValidation(etDob, "required") {}
+        ValidationUtils.attachRealTimeValidation(etGuardianName, "name") {}
+        ValidationUtils.attachRealTimeValidation(etParentPhone, "phone") {}
+        ValidationUtils.attachRealTimeValidation(etParentEmail, "email") {}
+        ValidationUtils.attachRealTimeValidation(etIncome, "income") {}
+        ValidationUtils.attachRealTimeValidation(etDistance, "distance") {}
+        ValidationUtils.attachRealTimeValidation(etAddress, "required") {}
     }
 
     private fun fetchStudentDetails() {
@@ -134,9 +155,18 @@ class TeacherEditStudentActivity : AppCompatActivity() {
             return
         }
 
-        // Username (Name) validation: only letters and spaces, min 3 chars
-        if (!name.matches(Regex("^[a-zA-Z\\s]{3,}$"))) {
-            Toast.makeText(this, "Student Name (username) must contain only letters, spaces, and be at least 3 characters long", Toast.LENGTH_LONG).show()
+        if (!ValidationUtils.isValidName(name)) {
+            Toast.makeText(this, "Student Name must contain only letters, spaces, and be at least 3 characters long", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        if (!ValidationUtils.isValidAnnualIncome(income)) {
+            Toast.makeText(this, "Please enter a valid annual income (e.g., Below ₹50,000/year)", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        if (!ValidationUtils.isValidDistance(distance)) {
+            Toast.makeText(this, "Please enter a valid distance (e.g., 2 km)", Toast.LENGTH_LONG).show()
             return
         }
 
